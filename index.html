@@ -439,6 +439,10 @@ img {
   width:auto;
 }
 
+/* Christmas theme: the whole sprite is the button (no frame / shape) */
+.long-btn.btn-bare { background: none !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; height: auto !important; padding: 0 !important; overflow: visible !important; }
+.long-btn.btn-bare img { width: 100% !important; height: auto !important; max-height: none !important; object-fit: contain !important; border-radius: 0 !important; }
+
 /* Settings Button Style */
 .settings-row {
   display: flex;
@@ -4861,20 +4865,35 @@ window.addEventListener('message', (event) => {
       <div style="margin-bottom:18px;">
         <div style="font-weight:bold;font-size:14px;margin-bottom:4px;" data-lang-key="btn_theme">Button Style</div>
         <div class="card-sub" style="margin-bottom:10px;" data-lang-key="btn_theme_desc">Choose the style of main menu buttons</div>
-        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
+        <div id="btnThemeLockNote" style="display:none;font-size:12px;color:#ffd54f;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
           <div onclick="setBtnTheme('default')" id="btnThemeDefault"
-            style="flex:1;padding:10px;border-radius:12px;border:2px solid #00e676;background:#111;text-align:center;cursor:pointer;">
-            <div style="background:#1a1a1a;border-radius:14px;margin:0 auto 6px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;">
-              <img src="m.png" style="width:44px;height:44px;object-fit:contain;">
+            style="flex:1 1 40%;padding:10px;border-radius:12px;border:2px solid #00e676;background:#111;text-align:center;cursor:pointer;">
+            <div style="width:48px;height:48px;border-radius:14px;margin:0 auto 6px;overflow:hidden;">
+              <img src="m.png" style="width:48px;height:48px;object-fit:cover;border-radius:10px;">
             </div>
             <div style="font-size:11px;color:#fff;" data-lang-key="btn_theme_default">Default</div>
           </div>
           <div onclick="setBtnTheme('stone')" id="btnThemeStone"
-            style="flex:1;padding:10px;border-radius:12px;border:2px solid #333;background:#111;text-align:center;cursor:pointer;">
+            style="flex:1 1 40%;padding:10px;border-radius:12px;border:2px solid #333;background:#111;text-align:center;cursor:pointer;">
             <div style="width:48px;height:48px;border-radius:14px;margin:0 auto 6px;overflow:hidden;">
               <img src="1.png" style="width:48px;height:48px;object-fit:cover;border-radius:10px;" onerror="this.src='m.png'">
             </div>
             <div style="font-size:11px;color:#aaa;" data-lang-key="btn_theme_stone">Stone</div>
+          </div>
+          <div onclick="setBtnTheme('xmas')" id="btnThemeXmas"
+            style="flex:1 1 40%;padding:10px;border-radius:12px;border:2px solid #333;background:#111;text-align:center;cursor:pointer;">
+            <div style="width:48px;height:48px;border-radius:14px;margin:0 auto 6px;overflow:hidden;">
+              <img src="cskins.png" style="width:48px;height:48px;object-fit:cover;border-radius:10px;" onerror="this.src='m.png'">
+            </div>
+            <div style="font-size:11px;color:#aaa;" data-lang-key="btn_theme_xmas">Christmas</div>
+          </div>
+          <div onclick="setBtnTheme('chess')" id="btnThemeChess"
+            style="flex:1 1 40%;padding:10px;border-radius:12px;border:2px solid #333;background:#111;text-align:center;cursor:pointer;">
+            <div style="width:48px;height:48px;border-radius:14px;margin:0 auto 6px;overflow:hidden;">
+              <img src="chskins.png" style="width:48px;height:48px;object-fit:cover;border-radius:10px;" onerror="this.src='1.png'">
+            </div>
+            <div style="font-size:11px;color:#aaa;" data-lang-key="btn_theme_chess">Chess</div>
           </div>
         </div>
       </div>
@@ -6183,6 +6202,8 @@ const translations = {
     'btn_theme_desc': 'Choose the style of main menu buttons',
     'btn_theme_default': 'Default',
     'btn_theme_stone': 'Stone',
+    'btn_theme_xmas': 'Christmas',
+    'btn_theme_chess': 'Chess',
     'notifications_sub_title': 'Notifications',
     'rarity_fuse': 'Fuse',
     'notifications_default': 'Default: OFF',
@@ -6983,6 +7004,8 @@ const translations = {
     'btn_theme_desc': 'Выберите стиль кнопок главного меню',
     'btn_theme_default': 'Обычный',
     'btn_theme_stone': 'Каменный',
+    'btn_theme_xmas': 'Рождество',
+    'btn_theme_chess': 'Шахматы',
     'notifications_sub_title': 'Уведомления',
     'rarity_fuse': 'Слияние',
     'notifications_default': 'По умолчанию: ВЫКЛ',
@@ -7744,6 +7767,8 @@ es: {
     'btn_theme_desc': 'Elige el estilo de los botones del menú principal',
     'btn_theme_default': 'Predeterminado',
     'btn_theme_stone': 'Piedra',
+    'btn_theme_xmas': 'Navidad',
+    'btn_theme_chess': 'Ajedrez',
     'notifications_sub_title': 'Notificaciones',
     'rarity_fuse': 'Fusión',
     'notifications_default': 'Por defecto: APAGADO',
@@ -8499,6 +8524,8 @@ es: {
     'btn_theme_desc': '选择主菜单按钮的样式',
     'btn_theme_default': '默认',
     'btn_theme_stone': '石头',
+    'btn_theme_xmas': '圣诞',
+    'btn_theme_chess': '国际象棋',
     'notifications_sub_title': '通知',
     'rarity_fuse': '融合',
     'notifications_default': '默认：关闭',
@@ -9927,6 +9954,8 @@ function _santaResetStuck() {
     try { keyBoxOpening = false; } catch (e) {}
     try { snowmanOpening = false; } catch (e) {}
     try { chessBoxOpening = false; } catch (e) {}
+    try { _giftOpening = false; } catch (e) {}
+    try { bombBoxOpening = false; } catch (e) {}
   } catch (e) {}
 }
 function _santaOpenBox(id, n, opts) {
@@ -9947,7 +9976,7 @@ function _santaBusy(nextId, ignorePlaying) {
     if (Array.from(document.querySelectorAll('.capsule-modal.active')).some(_santaVis)) return true;
     const sm = document.getElementById('safeOpenModal'); if (sm && sm.style.display === 'flex') return true;
     const lm = document.getElementById('giftLetterModal'); if (lm && lm.style.display === 'flex') return true;
-    if (d && d.giftBox && d.giftBox.obtained && String(nextId || '').indexOf('giftBox_') === 0) return true;
+    const gm = document.getElementById('giftBoxModal'); if (gm && gm.classList.contains('active') && _santaVis(gm)) return true;
     const rp = document.getElementById('rewardPopup'); if (rp && rp.style.display === 'block' && _santaVis(rp)) return true;
     if (_santaPlaying && !ignorePlaying) return true;
   } catch (e) {}
@@ -9960,17 +9989,13 @@ function _santaWaitIdle(id, cb) {
 }
 let _santaPumpTimer = null, _santaMirror = [];
 function _santaPump() {
+  // The old background queue is gone: boxes now open directly from the delivery sequence.
+  // Anything left in a saved queue is stale (from earlier versions) and must never be handed out.
   clearTimeout(_santaPumpTimer);
-  if (d && (!d.santaBoxQueue || !d.santaBoxQueue.length) && _santaMirror.length) d.santaBoxQueue = _santaMirror;
-  const q = d && d.santaBoxQueue; if (!q || !q.length) return;
-  if (_santaBusy(q[0].id)) { _santaPumpTimer = setTimeout(_santaPump, 1500); return; }
-  const cur = q[0];
-  _santaOpenBox(cur.id, 1, cur.opts);
-  cur.left--; if (cur.left <= 0) q.shift();
-  try { save(); } catch (e) {}
-  if (q.length) _santaPumpTimer = setTimeout(_santaPump, 3500);
+  try { if (d && d.santaBoxQueue && d.santaBoxQueue.length) { d.santaBoxQueue = []; save(); } } catch (e) {}
+  _santaMirror = [];
 }
-setTimeout(() => { try { if (d && d.santaBoxQueue && d.santaBoxQueue.length) _santaPump(); } catch (e) {} }, 7000);
+setTimeout(() => { try { if (d && d.santaBoxQueue && d.santaBoxQueue.length) { d.santaBoxQueue = []; _santaMirror = []; save(); } } catch (e) {} }, 1500);
 function _santaChip(text, img) {
   let el = document.getElementById('_santaChip');
   if (!el) {
@@ -9980,27 +10005,67 @@ function _santaChip(text, img) {
   }
   el.innerHTML = '<img src="' + img + '" style="width:72px;height:72px;object-fit:contain;" onerror="this.style.display=\'none\'"><span>' + text + '</span>';
   el.style.display = 'flex';
+  clearTimeout(el._hideT); el._hideT = setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+function _santaSnow(el) {
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < 14; i++) {
+    const f = document.createElement('div');
+    const sz = 4 + Math.random() * 7;
+    f.style.cssText = 'position:fixed;pointer-events:none;border-radius:50%;background:#fff;box-shadow:0 0 6px #b3e5fc;z-index:100006;' +
+      'width:' + sz + 'px;height:' + sz + 'px;left:' + (r.left + r.width * (0.15 + Math.random() * 0.7)) + 'px;top:' + (r.top + r.height * (0.2 + Math.random() * 0.6)) + 'px;' +
+      '--dx:' + ((Math.random() - 0.5) * 90) + 'px;animation:snowPuffFall ' + (0.8 + Math.random() * 0.7) + 's ease-in forwards;';
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1600);
+  }
+  // squish an INNER element: touching the walking wrapper's transform/scale restarts its transition (looked like teleporting)
+  try { (el.firstChild || el).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06,.94)' }, { transform: 'scale(1)' }], { duration: 170, easing: 'ease-out' }); } catch (e) {}
 }
 function _santaPlay(v) {
   if (_santaPlaying || !v || !v.bag || !v.bag.length) return;
   _santaPlaying = true;
+  const _wdTok = {}; window._santaWd = _wdTok;
+  setTimeout(() => {   // watchdog: never let the delivery hang forever
+    if (window._santaWd === _wdTok && _santaPlaying) {
+      _santaPlaying = false;
+      try { document.querySelectorAll('body > div').forEach(x => { if (x.style.zIndex === '100004') x.remove(); }); } catch (e) {}
+      const ch = document.getElementById('_santaChip'); if (ch) ch.style.display = 'none';
+    }
+  }, 180000);
   const items = v.bag.slice(0, 40);
   const W = window.innerWidth;
   const layer = document.createElement('div');
   layer.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:100004;pointer-events:none;overflow:hidden;';
   const sz = Math.min(480, Math.round(W * 0.92));
-  const sant = document.createElement('img');
-  sant.src = 'santa_go.png';
-  sant.style.cssText = 'position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);left:0;width:' + sz + 'px;height:auto;transform:translateX(' + W + 'px);transition:transform 3.6s linear;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));';
+  const sant = document.createElement('div');
+  sant.style.cssText = 'position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);left:0;width:' + sz + 'px;transform:translateX(' + W + 'px);transition:transform 3.6s linear;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
+  const imgBack = new Image(); imgBack.src = 'santa_go.png'; imgBack.draggable = false;
+  imgBack.style.cssText = 'display:block;width:100%;height:auto;transition:opacity .5s;pointer-events:none;';
+  const imgFront = new Image(); imgFront.src = 'santa_go1.png'; imgFront.draggable = false;
+  imgFront.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:auto;opacity:0;transition:opacity .5s;pointer-events:none;';
+  const inner = document.createElement('div'); inner.style.cssText = 'position:relative;width:100%;';
+  inner.appendChild(imgBack); inner.appendChild(imgFront); sant.appendChild(inner);
   const bubble = document.createElement('div');
-  bubble.style.cssText = 'position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px + ' + Math.round(sz * 0.8) + 'px);transform:translateX(-50%) scale(.6);opacity:0;transition:all .45s;background:rgba(20,10,10,.95);border:3px solid #ff5252;border-radius:22px;padding:16px 16px;max-width:94vw;max-height:48vh;overflow:hidden;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;box-shadow:0 0 34px rgba(255,82,82,.55);';
+  bubble.style.cssText = 'position:absolute;left:3vw;right:3vw;margin:0 auto;width:fit-content;box-sizing:border-box;bottom:calc(env(safe-area-inset-bottom,0px) + 90px + ' + Math.round(sz * 0.8) + 'px);opacity:0;transition:opacity .9s ease;background:rgba(20,10,10,.95);border:3px solid #ff5252;border-radius:22px;padding:16px 16px;max-width:94vw;max-height:48vh;overflow:hidden;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;box-shadow:0 0 34px rgba(255,82,82,.55);';
   items.forEach(it => {
     const ds = _santaDescribe(it);
     const c = document.createElement('div');
-    c.style.cssText = 'display:flex;flex-direction:column;align-items:center;min-width:78px;max-width:110px;font-size:17px;color:#fff;font-weight:700;text-align:center;';
+    c.style.cssText = 'display:flex;flex-direction:column;align-items:center;min-width:78px;max-width:110px;font-size:17px;color:#fff;font-weight:700;text-align:center;opacity:0;';
     c.innerHTML = '<img src="' + ds.img + '" style="width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));" onerror="this.style.opacity=.3"><span>' + (ds.count > 1 ? '×' + ds.count : '') + '</span><span style="font-size:13px;color:#ffcdd2;font-weight:400;">' + ds.label + '</span>' ;
     bubble.appendChild(c);
   });
+  // tap on Santa → snow. Listens on the document (capture) so overlays / game touch handlers can't swallow the tap.
+  let _lastSnow = 0;
+  const docTap = e => {
+    const pt = (e.touches && e.touches[0]) || e; if (!pt || pt.clientX == null) return;
+    const r = sant.getBoundingClientRect();
+    if (pt.clientX >= r.left && pt.clientX <= r.right && pt.clientY >= r.top && pt.clientY <= r.bottom) {
+      const n = Date.now(); if (n - _lastSnow < 130) return; _lastSnow = n; _santaSnow(sant);
+    }
+  };
+  document.addEventListener('touchstart', docTap, { capture: true, passive: true });
+  document.addEventListener('pointerdown', docTap, true);
+  const _offTap = () => { document.removeEventListener('touchstart', docTap, true); document.removeEventListener('pointerdown', docTap, true); };
   layer.appendChild(sant); layer.appendChild(bubble);
   document.body.appendChild(layer);
   const center = Math.round((W - sz) / 2);
@@ -10008,17 +10073,78 @@ function _santaPlay(v) {
   requestAnimationFrame(() => requestAnimationFrame(() => { sant.style.transform = 'translateX(' + center + 'px)'; }));
   setTimeout(() => {
     // 2) разворачивается и показывает подарки
-    sant.src = 'santa_go1.png';
-    bubble.style.opacity = '1'; bubble.style.transform = 'translateX(-50%) scale(1)';
-    const hold = Math.min(9000, 3500 + items.length * 800);
+    // smooth turn (cross-fade) while the list fades in, then Santa throws the gifts into place
+    imgFront.style.opacity = '1'; imgBack.style.opacity = '0';
+    bubble.style.opacity = '1';
+    const cells = Array.from(bubble.children), n = cells.length;
+    const gap = n > 10 ? 140 : n > 5 ? 200 : 280, flight = 950, t0 = 400;
+    const sr = sant.getBoundingClientRect(), hx = sr.left + sr.width * 0.5, hy = sr.top + sr.height * 0.5;
+    const _spark = (x, y, col, far) => {
+      const e = document.createElement('div'), z = 4 + Math.random() * 7;
+      e.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + z + 'px;height:' + z + 'px;border-radius:50%;background:' + col + ';box-shadow:0 0 10px ' + col + ';pointer-events:none;z-index:3;';
+      layer.appendChild(e);
+      const ang = Math.random() * 6.283, dist = far ? 40 + Math.random() * 60 : 8 + Math.random() * 22;
+      try { e.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(ang) * dist + 'px,' + (Math.sin(ang) * dist + (far ? 0 : 18)) + 'px) scale(.1)', opacity: 0 }], { duration: 550 + Math.random() * 350, easing: 'ease-out' }); } catch (_) {}
+      setTimeout(() => e.remove(), 950);
+    };
+    const _cols = ['#ffd54f', '#fff59d', '#ff8a80', '#80d8ff', '#b9f6ca'];
+    const _burst = (x, y, k) => { for (let q = 0; q < k; q++) _spark(x, y, _cols[q % _cols.length], true); };
+    cells.forEach((c, i) => setTimeout(() => {
+      const im = c.querySelector('img');
+      const ir = (im || c).getBoundingClientRect(), tx = ir.left + ir.width / 2, ty = ir.top + ir.height / 2;
+      const dx = tx - hx, dy = ty - hy, up = Math.min(220, Math.abs(dy) * 0.6 + 110), side = (i % 2 ? 1 : -1) * 40;
+      // a wrapped present is tossed out of Santa's hands, spins in a high arc, leaving a sparkle trail
+      const fl = document.createElement('div');
+      fl.textContent = '🎁';
+      fl.style.cssText = 'position:absolute;left:' + (hx - 32) + 'px;top:' + (hy - 32) + 'px;width:64px;height:64px;font-size:56px;line-height:64px;text-align:center;pointer-events:none;z-index:5;filter:drop-shadow(0 0 12px rgba(255,213,79,.95));opacity:0;';
+      layer.appendChild(fl);
+      _burst(hx, hy, 8);
+      let trail = null;
+      try {
+        fl.animate([
+          { transform: 'translate(0,0) scale(.3) rotate(0deg)', opacity: 0 },
+          { transform: 'translate(' + (dx * 0.3 + side) + 'px,' + (dy * 0.45 - up) + 'px) scale(1.5) rotate(260deg)', opacity: 1, offset: 0.38 },
+          { transform: 'translate(' + (dx * 0.8) + 'px,' + (dy * 0.85 - up * 0.25) + 'px) scale(1.2) rotate(460deg)', opacity: 1, offset: 0.75 },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.85) rotate(600deg)', opacity: 1 }
+        ], { duration: flight, easing: 'cubic-bezier(.25,.6,.4,1)', fill: 'forwards' });
+        trail = setInterval(() => { const r = fl.getBoundingClientRect(); _spark(r.left + r.width / 2, r.top + r.height / 2, _cols[Math.floor(Math.random() * _cols.length)], false); }, 45);
+      } catch (e) { fl.style.opacity = '1'; }
+      // Santa tosses it: hop + lean
+      try { inner.animate([{ transform: 'translate(0,0) rotate(0deg)' }, { transform: 'translate(0,-16px) rotate(' + (i % 2 ? 7 : -7) + 'deg)' }, { transform: 'translate(0,0) rotate(0deg)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
+      setTimeout(() => {
+        if (trail) clearInterval(trail);
+        fl.remove(); _burst(tx, ty, 14);
+        c.style.opacity = '1';
+        try { c.animate([{ transform: 'scale(.2) rotate(-25deg)', opacity: 0 }, { transform: 'scale(1.45) rotate(8deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(1) rotate(0deg)', opacity: 1 }], { duration: 420, easing: 'ease-out' }); } catch (e) {}
+      }, flight);
+    }, t0 + i * gap));
+    const hold = t0 + Math.max(0, n - 1) * gap + flight + 1000;
+    // gifts also spray out in every direction as an effect while Santa is showing the list
+    const _icons = items.map(it => _santaDescribe(it).img), _emo = ['🎁', '⭐', '✨', '🍬', '❄️', '🎀'];
+    const _spawnGift = () => {
+      const useImg = Math.random() < 0.4, z = 26 + Math.random() * 22;
+      let e;
+      if (useImg) { e = new Image(); e.src = _icons[Math.floor(Math.random() * _icons.length)]; e.style.width = (z + 10) + 'px'; e.style.height = (z + 10) + 'px'; e.style.objectFit = 'contain'; }
+      else { e = document.createElement('div'); e.textContent = _emo[Math.floor(Math.random() * _emo.length)]; e.style.fontSize = z + 'px'; e.style.lineHeight = '1'; }
+      e.style.position = 'absolute'; e.style.left = (hx - z / 2 + (Math.random() - 0.5) * 30) + 'px'; e.style.top = (hy - z / 2) + 'px';
+      e.style.pointerEvents = 'none'; e.style.zIndex = '4'; e.style.filter = 'drop-shadow(0 0 6px rgba(255,213,79,.8))';
+      layer.appendChild(e);
+      const a = -Math.PI * (0.03 + Math.random() * 0.94), sp = 190 + Math.random() * 280, D = 1.1 + Math.random() * 0.8, g = 1100;
+      const vx = Math.cos(a) * sp, vy = Math.sin(a) * sp, rot = (Math.random() - 0.5) * 900, fr = [];
+      for (let k = 0; k <= 7; k++) { const tt = k / 7, T = D * tt; fr.push({ transform: 'translate(' + (vx * T) + 'px,' + (vy * T + 0.5 * g * T * T) + 'px) rotate(' + (rot * tt) + 'deg) scale(' + (1 - tt * 0.25) + ')', opacity: tt < 0.7 ? 1 : 1 - (tt - 0.7) / 0.3 }); }
+      try { e.animate(fr, { duration: D * 1000, easing: 'linear', fill: 'forwards' }); } catch (_) {}
+      setTimeout(() => e.remove(), D * 1000 + 60);
+    };
+    const _fx = setInterval(_spawnGift, 65);
+    setTimeout(() => clearInterval(_fx), Math.max(400, hold - 250));
     setTimeout(() => {
       // 3) обратно в профиль и уходит влево за кадр
-      bubble.style.opacity = '0'; bubble.style.transform = 'translateX(-50%) scale(.6)';
-      sant.src = 'santa_go.png';
+      bubble.style.transition = 'opacity .5s ease'; bubble.style.opacity = '0';
+      imgFront.style.opacity = '0'; imgBack.style.opacity = '1';
       sant.style.transition = 'transform 3.6s linear';
       sant.style.transform = 'translateX(' + (-sz - 30) + 'px)';
       setTimeout(() => {
-        layer.remove();
+        _offTap(); layer.remove();
         // 4) игрок получает подарки по очереди
         let i = 0;
         const next = () => {
@@ -10033,6 +10159,7 @@ function _santaPlay(v) {
           if (it.type === 'gift' || (it.type === 'box' && (_SANTA_BOXES[it.id] || [])[2] !== 99)) {
             const dsx = _santaDescribe(it);
             _santaChip('🎅 ' + (dsx.count > 1 ? '×' + dsx.count + ' ' : '') + dsx.label, dsx.img);
+            setTimeout(() => { const ch = document.getElementById('_santaChip'); if (ch) ch.style.display = 'none'; }, 2200);
             const bid = it.type === 'gift' ? 'giftBox_' + it.id : it.id;
             const bopts = it.type === 'gift' ? { letterText: it.text || '', letterEmoji: it.emoji || '🎅' } : undefined;
             let left = Math.max(1, it.count || 1);
@@ -11243,7 +11370,7 @@ if (!d.glitchFragments) d.glitchFragments = [false, false, false];
 
 if (!d.fuseSkins) d.fuseSkins = {};
 // Применяем тему кнопок при загрузке
-setTimeout(() => _applyBtnTheme(d.settings?.btnTheme || 'default'), 300);
+setTimeout(() => { _btnThemeExpiryTick(); _applyBtnTheme(_effectiveBtnTheme()); }, 300);
 if (!d.fuse) d.fuse = { slot1: null, slot2: null, fusingEnd: 0, cooldownEnd: 0, tier: 0, active: false };
 
 // Чистим зависшие temp скины при загрузке
@@ -17105,142 +17232,96 @@ function _getMyId() {
 // ==========================================
 
 // ===== NOTIFICATION BADGES =====
-function updateNotificationBadges() {
-  if (!d.settings || !d.settings.notifications || !d.settings.notifications.enabled) {
-    ['badge-main', 'badge-tech', 'badge-capsule', 'badge-games', 'badge-market'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
-      if (el) {
-        const parent = el.closest('.long-btn, .nav-item');
-        if (parent) { parent.style.outline = ''; parent.style.outlineOffset = ''; }
-      }
+// A notification is either "sticky" (an action is ready until you do it: capsule, glitch box, wheel, free spin)
+// or "informational" (new affordable skin, active event, full tickets, token price move): informational ones
+// disappear once you open the related screen and only come back when the condition goes away and returns.
+const _NOTIF_SKIN_PRICES = { what: 1, burger: 10, joost: 30, dog: 80, diam: 100, tung: 240, euro: 780, space: 1210, pixe: 3215, onion: 10110, cookie: 40780, ruka: 172080, banditx: 542123, goldcoin: 1120000, brb: 5000000, fakecapsule: 2500000, emojitap: 10000000 };
+function _notifConds() {
+  const now = Date.now(), out = [];
+  const add = (tab, key, text, sticky, group) => out.push({ tab, key, text, sticky: !!sticky, group: group || key });
+  try {
+    if (d.capsule && (d.capsule.firstOpen || (now - (d.capsule.lastOpen || 0) >= getCapsuleCooldownMs()))) add('capsule', 'capsule', '🔮 Capsule ready', true);
+  } catch (e) {}
+  try {
+    if (d.glitchBox) {
+      const cd = (d.glitchBox.cooldownDays || 20) * 24 * 3600 * 1000;
+      if (d.glitchBox.firstOpen || (now - (d.glitchBox.lastOpen || 0) >= cd)) add('capsule', 'glitch', '⚡ Glitch Box ready', true);
+    }
+  } catch (e) {}
+  try {
+    if (typeof currentIvent !== 'undefined' && currentIvent && new Date(currentIvent.endDate).getTime() > now)
+      add('capsule', 'event_' + (currentIvent.id || currentIvent.endDate), '🎉 Event active', false);
+  } catch (e) {}
+  try {
+    if (d.fortuneWheel) {
+      const fw = d.fortuneWheel, price = (typeof getWheelPrice === 'function') ? getWheelPrice() : 0;
+      const cd = (typeof getWheelCooldownHours === 'function' ? getWheelCooldownHours() : 40) * 3600 * 1000;
+      const spinsOk = (fw.spinsUsed || 0) < WHEEL_MAX_SPINS || (now - (fw.lastResetTime || 0)) >= cd;
+      if (getHourlyRate() >= 400 && d.tokens >= price && spinsOk) add('tech', 'wheel', '🎡 Wheel available', true);
+    }
+    if (window._freeWheelSpin) add('tech', 'freespin', '🎡 Free spin!', true);
+  } catch (e) {}
+  try {
+    const owned = d.skins || {}, disc = (d.bonuses && d.bonuses.discounts) || {};
+    Object.keys(_NOTIF_SKIN_PRICES).forEach(sk => {
+      if (owned[sk]) return;
+      let pr = _NOTIF_SKIN_PRICES[sk];
+      if (disc[sk] && now < disc[sk]) pr = Math.floor(pr * 0.85);
+      if (d.tokens >= pr) add('main', 'skin_' + sk, '🎨 You can buy a skin', false, 'skins');
     });
+  } catch (e) {}
+  try {
+    if (typeof gameTickets !== 'undefined' && gameTickets && (d.ticketsLifetime || 0) > 0 && (gameTickets.current || 0) >= gameTickets.max)
+      add('games', 'tickets', '🎟️ Tickets full', false);
+  } catch (e) {}
+  try {
+    if (d.market) {
+      [['kspt', d.market.ksptToken], ['banx', d.market.banxToken], ['jvm', d.market.jvmToken]].forEach(([nm, tk]) => {
+        if (tk && tk.owned > 0) {
+          const hist = tk.history || [];
+          if (hist.length >= 2 && Math.abs((hist[hist.length - 1] - hist[0]) / (hist[0] || 1)) >= 0.05) add('market', 'mkt_' + nm, '📈 Token price changed', false, 'market');
+        }
+      });
+    }
+  } catch (e) {}
+  return out;
+}
+function _notifAck(tab) {
+  if (!d) return;
+  if (!d.notifAck) d.notifAck = {};
+  let ch = false;
+  _notifConds().forEach(c => { if (c.tab === tab && !c.sticky && !d.notifAck[c.key]) { d.notifAck[c.key] = 1; ch = true; } });
+  if (ch) { try { save(); } catch (e) {} }
+}
+function updateNotificationBadges() {
+  const ids = { main: 'badge-main', tech: 'badge-tech', capsule: 'badge-capsule', games: 'badge-games', market: 'badge-market' };
+  const enabled = !!(d.settings && d.settings.notifications && d.settings.notifications.enabled);
+  if (!enabled) {
+    Object.values(ids).forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     return;
   }
-
-  const now = Date.now();
-  let mainCount = 0, techCount = 0, capsuleCount = 0, gamesCount = 0, marketCount = 0;
-
-  // 1. Capsule ready
-  if (d.capsule) {
-    const capsuleReady = d.capsule.firstOpen || (now - (d.capsule.lastOpen || 0) >= getCapsuleCooldownMs());
-    if (capsuleReady) capsuleCount++;
-  }
-
-  // 2. Glitch Box available (cooldown passed or first open)
-  if (d.glitchBox) {
-    const cooldownMs = (d.glitchBox.cooldownDays || 20) * 24 * 3600 * 1000;
-    const glitchReady = d.glitchBox.firstOpen || (now - (d.glitchBox.lastOpen || 0) >= cooldownMs);
-    if (glitchReady) capsuleCount++;
-  }
-
-  // 3. Fortune Wheel available + affordable
-  if (d.fortuneWheel) {
-    const rate = getHourlyRate();
-    const price = getWheelPrice ? getWheelPrice() : 0;
-    const cooldownMs = 40 * 3600 * 1000;
-    const fw = d.fortuneWheel;
-    const spinsOk = fw.spinsUsed < WHEEL_MAX_SPINS || (now - (fw.lastResetTime || 0)) >= cooldownMs;
-    if (rate >= 400 && d.tokens >= price && spinsOk) techCount++;
-    // Free spin via promo
-    if (window._freeWheelSpin) techCount++;
-  }
-
-  // 4. Can afford a new skin
-  const skinPrices = { what: 1, burger: 10, joost: 30, dog: 80, diam: 100, tung: 240, euro: 780, space: 1210, pixe: 3215, wheel: 7470, onion: 10110, cookie: 40780, ruka: 172080, banditx: 542123, goldcoin: 1120000, brb: 5000000, fakecapsule: 2500000, emojitap: 10000000 };
-  const canBuySkin = Object.entries(skinPrices).some(([s, p]) => !d.skins[s] && d.tokens >= p);
-  if (canBuySkin) mainCount++;
-
-  // 5. Tickets refilled — показываем только если nextRefill = 0 и current = max (т.е. только что пополнились)
-  if (typeof gameTickets !== 'undefined' && gameTickets) {
-    const isFull = (gameTickets.current || 0) >= gameTickets.max;
-    const wasSpent = (d.ticketsLifetime || 0) > 0;
-    if (isFull && wasSpent && !gameTickets.nextRefill) gamesCount++;
-  }
-
-  // 6. Active event
-  if (typeof currentIvent !== 'undefined' && currentIvent) {
-    const end = new Date(currentIvent.endDate).getTime();
-    if (end > now) capsuleCount++;
-  }
-
-  // 7. Market: any owned token with significant price change
-  if (d.market) {
-    const tokens = [d.market.ksptToken, d.market.banxToken, d.market.jvmToken];
-    tokens.forEach(t => {
-      if (t && t.owned > 0) {
-        const hist = t.history || [];
-        if (hist.length >= 2) {
-          const change = Math.abs((hist[hist.length - 1] - hist[0]) / (hist[0] || 1));
-          if (change >= 0.05) marketCount++;
-        }
-      }
-    });
-  }
-
-  // Build reason strings
-  const reasons = { main: [], tech: [], capsule: [], games: [], market: [] };
-
-  if (d.capsule) {
-    const capsuleReady2 = d.capsule.firstOpen || (now - (d.capsule.lastOpen || 0) >= getCapsuleCooldownMs());
-    if (capsuleReady2) reasons.capsule.push('🔮 Capsule ready');
-  }
-  if (d.glitchBox) {
-    const cooldownMs2 = (d.glitchBox.cooldownDays || 20) * 24 * 3600 * 1000;
-    const glitchReady2 = d.glitchBox.firstOpen || (now - (d.glitchBox.lastOpen || 0) >= cooldownMs2);
-    if (glitchReady2) reasons.capsule.push('⚡ Glitch Box ready');
-  }
-  if (typeof currentIvent !== 'undefined' && currentIvent) {
-    if (new Date(currentIvent.endDate).getTime() > now) reasons.capsule.push('🎉 Event active');
-  }
-  if (d.fortuneWheel) {
-    const rate2 = getHourlyRate();
-    const price2 = getWheelPrice ? getWheelPrice() : 0;
-    const fw2 = d.fortuneWheel;
-    const spinsOk2 = fw2.spinsUsed < WHEEL_MAX_SPINS || (now - (fw2.lastResetTime || 0)) >= getWheelCooldownHours() * 3600 * 1000;
-    if (rate2 >= 400 && d.tokens >= price2 && spinsOk2) reasons.tech.push('🎡 Wheel available');
-    if (window._freeWheelSpin) reasons.tech.push('🎡 Free spin!');
-  }
-  const skinPrices2 = { what: 1, burger: 10, joost: 30, dog: 80, diam: 100, tung: 240, euro: 780, space: 1210, pixe: 3215, wheel: 7470, onion: 10110, cookie: 40780, ruka: 172080, banditx: 542123, goldcoin: 1120000, brb: 5000000, fakecapsule: 2500000, emojitap: 10000000 };
-  Object.entries(skinPrices2).forEach(([s, p]) => { if (!d.skins[s] && d.tokens >= p) reasons.main.push(`🎨 Can buy skin`); });
-  if (reasons.main.length > 1) reasons.main = ['🎨 Can buy skin'];
-  if (typeof gameTickets !== 'undefined' && gameTickets && (gameTickets.current || 0) >= 10) reasons.games.push('🎟️ Tickets full');
-  if (d.market) {
-    [d.market.ksptToken, d.market.banxToken, d.market.jvmToken].forEach(tk => {
-      if (tk && tk.owned > 0) {
-        const hist = tk.history || [];
-        if (hist.length >= 2 && Math.abs((hist[hist.length-1] - hist[0]) / (hist[0]||1)) >= 0.05)
-          reasons.market.push('📈 Token price changed');
-      }
-    });
-  }
-
-  function setBadge(id, count, reasonArr) {
-    let el = document.getElementById(id);
-    if (!el) return;
-    if (count > 0) {
-      el.textContent = count > 9 ? '9+' : String(count);
-      el.style.display = 'flex';
-      if (reasonArr && reasonArr.length) el.title = reasonArr.join('\n');
-    } else {
-      el.style.display = 'none';
-    }
-  }
-
-  setBadge('badge-main',    mainCount,    reasons.main);
-  setBadge('badge-tech',    techCount,    reasons.tech);
-  setBadge('badge-capsule', capsuleCount, reasons.capsule);
-  setBadge('badge-games',   gamesCount,   reasons.games);
-  setBadge('badge-market',  marketCount,  reasons.market);
+  const conds = _notifConds();
+  if (!d.notifAck) d.notifAck = {};
+  const live = {}; conds.forEach(c => { live[c.key] = 1; });
+  Object.keys(d.notifAck).forEach(k => { if (!live[k]) delete d.notifAck[k]; });   // condition gone → may fire again later
+  const shown = {}, texts = {};
+  conds.forEach(c => {
+    if (!c.sticky && d.notifAck[c.key]) return;
+    (shown[c.tab] = shown[c.tab] || {})[c.group] = 1;
+    (texts[c.tab] = texts[c.tab] || {})[c.text] = 1;
+  });
+  Object.keys(ids).forEach(tab => {
+    const el = document.getElementById(ids[tab]); if (!el) return;
+    const n = shown[tab] ? Object.keys(shown[tab]).length : 0;
+    if (n > 0) { el.textContent = n > 9 ? '9+' : String(n); el.style.display = 'flex'; el.title = Object.keys(texts[tab]).join('\n'); }
+    else el.style.display = 'none';
+  });
 }
 
 function openScreen(id) {
   if (typeof _passRefreshFabVisibility === 'function') _passRefreshFabVisibility(id);
-  if (id === 'games') {
-    const el = document.getElementById('badge-games');
-    if (el) el.style.display = 'none';
-  }
-updateNotificationBadges();
+  try { const _nt = { skins: 'main', capsuleScreen: 'capsule', games: 'games', market: 'market' }[id]; if (_nt) _notifAck(_nt); } catch (e) {}
+  updateNotificationBadges();
   if (d.settings && d.settings.animation && !d.settings.animation.transitions) {
     document.querySelectorAll(".screen").forEach(s => {
       s.classList.remove("active");
@@ -17399,11 +17480,7 @@ function showSettingsSub(sub) {
   }
 
   if (sub === 'notifications') {
-    const theme = d.settings?.btnTheme || 'default';
-    const def = document.getElementById('btnThemeDefault');
-    const sto = document.getElementById('btnThemeStone');
-    if (def) def.style.border = theme === 'default' ? '2px solid #00e676' : '2px solid #333';
-    if (sto) sto.style.border = theme === 'stone' ? '2px solid #00e676' : '2px solid #333';
+    _btnThemeHighlight();
   }
 }
 
@@ -20595,7 +20672,7 @@ async function sysAdminStop() {
 }
 
 /* ---------- admin panel translation (ru) ---------- */
-const ADM_RU = {"dict": {"🛡 Admin Panel": "🛡 Панель администратора", "✕ Close": "✕ Закрыть", "🌐 Global": "🌐 Глобальные", "✨ Effects": "✨ Эффекты", "🔨 Mod": "🔨 Модерация", "⚙️ Other": "⚙️ Прочее", "📢 Broadcast Message": "📢 Сообщение всем", "Message for all players…": "Сообщение для всех игроков…", "Duration": "Длительность", "3 sec": "3 сек", "5 sec": "5 сек", "10 sec": "10 сек", "20 sec": "20 сек", "30 sec": "30 сек", "15 sec": "15 сек", "Color": "Цвет", "White": "Белый", "Yellow": "Жёлтый", "Red": "Красный", "Green": "Зелёный", "Black": "Чёрный", "Online players only": "Только онлайн-игроки", "Online only": "Только онлайн", "📢 Send to All": "📢 Отправить всем", "🗳 Send Poll": "🗳 Отправить опрос", "Question for all players…": "Вопрос для всех игроков…", "Option 1": "Вариант 1", "Option 2": "Вариант 2", "🟢 Green": "🟢 Зелёный", "🔴 Red": "🔴 Красный", "🔵 Blue": "🔵 Синий", "🩷 Pink": "🩷 Розовый", "🟡 Yellow": "🟡 Жёлтый", "🟠 Orange": "🟠 Оранжевый", "🟣 Purple": "🟣 Фиолетовый", "🩵 Teal": "🩵 Бирюзовый", "⬜ White": "⬜ Белый", "⬛ Black": "⬛ Чёрный", "🟤 Brown": "🟤 Коричневый", "🩶 Steel": "🩶 Стальной", "💗 Magenta": "💗 Пурпурный", "🩵 Cyan": "🩵 Голубой", "🌿 Lime": "🌿 Лаймовый", "+ Add Option": "+ Добавить вариант", "− Remove": "− Убрать", "1 min": "1 мин", "⚡ Tap Event": "⚡ Тап-ивент", "Multiplier": "Множитель", "sec": "сек", "Background": "Фон", "Default": "По умолчанию", "Forest": "Лес", "Space": "Космос", "Heaven": "Рай", "Hell": "Ад", "Math": "Математика", "Code": "Код", "Computer Club": "Компьютерный клуб", "Lighting": "Молния", "Fire (tap boost)": "Огонь (буст тапов)", "Ogon (overdrive)": "Огонь (овердрайв)", "💣 Bomb In The Water": "💣 Бомба в воде", "🟫 Dirt": "🟫 Грязь", "🏦 Bank": "🏦 Банк", "💎 Elite": "💎 Элита", "🐰 Easter Bunny": "🐰 Пасхальный кролик", "🐾 Zoo": "🐾 Зоопарк", "💎 Diamond": "💎 Алмаз", "🏖 Beach": "🏖 Пляж", "🥙 Kebab Restaurant": "🥙 Шаурмичная", "👑 King Street": "👑 Королевская улица", "🏰 Big Castle": "🏰 Большой замок", "🛡 Admin Abuse": "🛡 Админ-абуз", "😂 Meme World": "😂 Мир мемов", "🕳 Black Hole": "🕳 Чёрная дыра", "🌑 Alone": "🌑 Одиночество", "🔪 Scary Place": "🔪 Страшное место", "▶ Start Event": "▶ Запустить ивент", "■ Stop": "■ Стоп", "🎬 Background Video for All": "🎬 Фоновое видео для всех", "Replaces background with looping video (360×640).": "Заменяет фон зацикленным видео (360×640).", "— None (stop) —": "— Нет (остановить) —", "5 min": "5 мин", "10 min": "10 мин", "30 min": "30 мин", "1 hour": "1 час", "▶ Play for All": "▶ Включить всем", "🎁 Give Opening to All": "🎁 Выдать открытие всем", "Noob Box": "Нуб бокс", "Capsule": "Капсула", "Gold Capsule": "Золотая капсула", "Glitch Box": "Глитч бокс", "🌀 Glitch Fragment": "🌀 Глитч-фрагмент", "💎 Diamond Capsule": "💎 Алмазная капсула", "🎀 Cuteness Box": "🎀 Бокс милоты", "Key Box": "Бокс с ключом", "Fortune Wheel Spin": "Прокрутка колеса фортуны", "💣 Bomb Box": "💣 Бум бокс", "🥚 Easter Egg": "🥚 Пасхальное яйцо", "🎁 Gift: 1h Income": "🎁 Подарок: 1 ч дохода", "🎁 Gift: Noob Box": "🎁 Подарок: Нуб бокс", "🎁 Gift: Bomb Box": "🎁 Подарок: Бум бокс", "🎁 Gift: 3 Tickets": "🎁 Подарок: 3 билета", "🎁 Gift: Letter": "🎁 Подарок: письмо", "Noob Safe": "Нуб сейф", "Iron Safe": "Железный сейф", "💎 Elite Safe": "💎 Элитный сейф", "🟡 Yellow Key": "🟡 Жёлтый ключ", "🟢 Green Key": "🟢 Зелёный ключ", "🔴 Red Key": "🔴 Красный ключ", "🔵 Blue Key": "🔵 Синий ключ", "⚫ Black Key": "⚫ Чёрный ключ", "💎 Diamond Key": "💎 Алмазный ключ", "👑 Admin Key": "👑 Админ-ключ", "🎁 Give All": "🎁 Выдать всем", "Emoji": "Эмодзи", "Letter text (5-250 chars)...": "Текст письма (5–250 символов)...", "⏩ Skip Cooldown for All": "⏩ Пропустить кулдаун всем", "Fortune Wheel": "Колесо фортуны", "Ticket Regen": "Восстановление билетов", "Overdrive Boost": "Буст овердрайва", "Safe Purchase": "Покупка сейфа", "Skip Fuse": "Пропуск Fuse", "Pet Incubation": "Инкубация питомца", "ALL Cooldowns": "ВСЕ кулдауны", "⏩ Skip": "⏩ Пропустить", "🎫 Give Tickets to All": "🎫 Выдать билеты всем", "Count": "Количество", "🎫 Give All": "🎫 Выдать всем", "⭐ Give KSPT Pass XP to All": "⭐ Выдать XP KSPT Pass всем", "XP amount": "Количество XP", "⭐ Give All": "⭐ Выдать всем", "🎨 Temp Skin for All": "🎨 Временный скин для всех", "Default (reset)": "По умолчанию (сброс)", "What": "Что", "1 minute": "1 минута", "5 minutes": "5 минут", "30 minutes": "30 минут", "6 hours": "6 часов", "1 day": "1 день", "3 days": "3 дня", "1 week": "1 неделя", "🎨 Apply to All": "🎨 Применить всем", "✂️ Revoke": "✂️ Отозвать", "🐾 Temp Pet for All": "🐾 Временный питомец для всех", "🐭 Mouse": "🐭 Мышь", "🐹 Hamster": "🐹 Хомяк", "🐰 Rabbit": "🐰 Кролик", "🦊 Fox": "🦊 Лиса", "🐺 Wolf": "🐺 Волк", "🐼 Panda": "🐼 Панда", "🐊 Crocodile": "🐊 Крокодил", "🐻 Bear": "🐻 Медведь", "🦍 Gorilla": "🦍 Горилла", "🐘 Elephant": "🐘 Слон", "🦏 Rhino": "🦏 Носорог", "🦁 Lion": "🦁 Лев", "Duration, minutes": "Длительность, минуты", "Minutes": "Минуты", "🐾 Apply to All": "🐾 Применить всем", "🚫 Force Remove Pet": "🚫 Принудительно убрать питомца", "Only temporary copies (keep real pets)": "Только временные копии (настоящих питомцев не трогать)", "🚫 Remove from all": "🚫 Убрать у всех", "🧹 Clear list": "🧹 Очистить список", "Saved in the database, so players who were offline lose the pet when they next open the game.": "Сохраняется в базе, поэтому игроки, которых не было онлайн, потеряют питомца при следующем входе.", "🍖 Free Food for All": "🍖 Бесплатная еда для всех", "Snack (+10%)": "Перекус (+10%)", "Small (+20%)": "Малая (+20%)", "Medium (+30%)": "Средняя (+30%)", "Large (+50%)": "Большая (+50%)", "🍖 Give to All": "🍖 Выдать всем", "🎵 Force Music for All": "🎵 Принудительная музыка для всех", "Calm": "Спокойная", "Funny": "Весёлая", "Event Song": "Песня ивента", "Brainrot Song": "Брейнрот-песня", "Diamond Melody": "Алмазная мелодия", "2 min": "2 мин", "3 min": "3 мин", "🎵 Play for All": "🎵 Включить всем", "🔧 Maintenance Break": "🔧 Технический перерыв", "Show a maintenance screen to all players. Choose reason and end time.": "Показать всем игрокам экран техперерыва. Выберите причину и время окончания.", "Reason": "Причина", "Technical issues": "Технические неполадки", "System update": "Обновление системы", "Database maintenance": "Обслуживание базы данных", "Security patch": "Патч безопасности", "✏️ Custom reason...": "✏️ Своя причина...", "Write custom reason...": "Напишите свою причину...", "End time": "Время окончания", "Approximate text": "Примерный текст", "Exact timer": "Точный таймер", "e.g. ~30 minutes": "напр. ~30 минут", "10 minutes": "10 минут", "2 hours": "2 часа", "🔧 Start Maintenance": "🔧 Начать техперерыв", "✕ End Maintenance": "✕ Закончить техперерыв", "✨ Visual Effects": "✨ Визуальные эффекты", "Check effects to enable. Multiple can run simultaneously.": "Отметьте эффекты для включения. Можно несколько сразу.", "🌈 Colorful Light Rays": "🌈 Разноцветные лучи", "Weak": "Слабо", "Med": "Средне", "Strong": "Сильно", "🌧 Rain": "🌧 Дождь", "❄️ Snow": "❄️ Снег", "⚡ Lightning": "⚡ Молния", "🎤 Concert Lights": "🎤 Концертные огни", "🪙 Floating KSPT Coins": "🪙 Летающие монеты KSPT", "🥁 Beat (Screen Shake)": "🥁 Бит (тряска экрана)", "☯️ YingYang (B&W Mode)": "☯️ Инь-Ян (чёрно-белый режим)", "🔥 Heat Wave (Screen Distortion)": "🔥 Жара (искажение экрана)", "🌀 Vortex (Spinning UI)": "🌀 Вихрь (вращение интерфейса)", "🪞 Mirror Flip (UI Flips)": "🪞 Зеркало (переворот интерфейса)", "✨ Apply": "✨ Применить", "■ Stop All": "■ Остановить все", "🌀 UI Chaos": "🌀 Хаос интерфейса", "Temporarily transforms the interface for all players.": "Временно меняет интерфейс у всех игроков.", "Rotate": "Поворот", "None": "Нет", "🙃 Upside Down (180°)": "🙃 Вверх ногами (180°)", "↻ 90° Right": "↻ 90° вправо", "↺ 90° Left": "↺ 90° влево", "↗ 45° Tilt": "↗ Наклон 45°", "Scale": "Масштаб", "Normal (100%)": "Обычный (100%)", "Tiny (50%)": "Крошечный (50%)", "Small (70%)": "Маленький (70%)", "Big (130%)": "Большой (130%)", "Huge (160%)": "Огромный (160%)", "🌀 Apply": "🌀 Применить", "↺ Reset": "↺ Сброс", "🪙 Coin Control": "🪙 Управление монетой", "Move the main coin for all players.": "Двигает главную монету у всех игроков.", "Direction": "Направление", "↻ Clockwise": "↻ По часовой", "↺ Counter-clockwise": "↺ Против часовой", "↕ Axis (flip)": "↕ Ось (переворот)", "Speed": "Скорость", "🐢 Slow": "🐢 Медленно", "➡️ Medium": "➡️ Средне", "⚡ Fast": "⚡ Быстро", "1 sec": "1 сек", "🪙 Apply": "🪙 Применить", "👤 Select Player": "👤 Выбор игрока", "Showing up to 200 players from leaderboard.": "Показано до 200 игроков из лидерборда.", "🔄 Refresh": "🔄 Обновить", "💾 Save Backup / Transfer": "💾 Бэкап / перенос сохранения", "Copy the selected player's full save (like a backup), then select another player and paste it onto them — handy when someone switches devices.": "Скопируйте полное сохранение выбранного игрока (как бэкап), затем выберите другого игрока и вставьте — удобно, когда человек меняет устройство.", "📋 Copy Save": "📋 Копировать сохранение", "📥 Paste to Selected": "📥 Вставить выбранному", "⬇️ Download Backup File": "⬇️ Скачать файл бэкапа", "Clipboard is empty. Select a player above and press \"Copy Save\".": "Буфер пуст. Выберите игрока выше и нажмите «Копировать сохранение».", "Set": "Установить", "Add": "Добавить", "Apply": "Применить", "👑 KSPT Pass": "👑 KSPT Pass", "Give Paid Pass": "Выдать платный пропуск", "🥚 Egg Coins": "🥚 Яичные монеты", "🎨 Player Skins": "🎨 Скины игрока", "👁 View Skins": "👁 Показать скины", "+ Give": "+ Выдать", "− Take": "− Забрать", "🐾 Pets": "🐾 Питомцы", "🚫 Take pet": "🚫 Забрать питомца", "Removes this pet from the selected player (temporary or real). If they are offline it is applied on their next login.": "Убирает этого питомца у выбранного игрока (временного или настоящего). Если он оффлайн — применится при следующем входе.", "⚗️ Fuse Skins": "⚗️ Fuse-скины", "🛒 EK Shop Skins": "🛒 Скины из EK Shop", "Computer Club (BG)": "Компьютерный клуб (фон)", "🎁 Give Opening": "🎁 Выдать открытие", "🎁 Give": "🎁 Выдать", "🏅 Set Rank": "🏅 Установить ранг", "— Auto (by rate) —": "— Авто (по доходу) —", "Noob": "Нуб", "Player": "Игрок", "Veteran": "Ветеран", "Master": "Мастер", "Legend": "Легенда", "Champion": "Чемпион", "Divine": "Божественный", "God": "Бог", "Admin": "Админ", "Creator": "Создатель", "Hacker": "Хакер", "Titan": "Титан", "Toxic": "Токсик", "Banned": "Забанен", "🏅 Set": "🏅 Установить", "🎫 Tickets": "🎫 Билеты", "🎫 Give": "🎫 Выдать", "➖ Take": "➖ Забрать", "⭐ KSPT Pass XP": "⭐ XP KSPT Pass", "⭐ Give": "⭐ Выдать", "🚫 Ban / Unban": "🚫 Бан / Разбан", "🚫 Ban": "🚫 Забанить", "✅ Unban": "✅ Разбанить", "💬 Personal Message": "💬 Личное сообщение", "Message for selected player…": "Сообщение для выбранного игрока…", "💬 Send Message": "💬 Отправить сообщение", "🗑 Remove from Leaderboard": "🗑 Убрать из лидерборда", "Permanently removes selected player from leaderboard for everyone.": "Навсегда убирает выбранного игрока из лидерборда у всех.", "🗑 Remove": "🗑 Убрать", "♻️ Restore": "♻️ Восстановить", "Clear Game Record": "Очистить рекорд в игре", "Resets selected game score to 0 and removes player from leaderboard for that game.": "Сбрасывает рекорд в выбранной игре до 0 и убирает игрока из лидерборда этой игры.", "— select game —": "— выберите игру —", "Clear": "Очистить", "Refresh list from player": "Обновить список у игрока", "🏷 KSPT Pass Discount": "🏷 Скидка на KSPT Pass", "Base price is 90 EK. The discount applies to every player who has not bought the pass yet (also those who open the game later, while it lasts).": "Базовая цена 90 EK. Скидка действует на всех, кто ещё не купил пропуск (в том числе на тех, кто зайдёт позже, пока она действует).", "Discount, %": "Скидка, %", "Until the end of the pass": "До конца пропуска", "🏷 Apply": "🏷 Применить", "✕ Remove": "✕ Убрать", "✅ Verified Badge": "✅ Значок верификации", "Grant or revoke the official verified checkmark next to a player's name.": "Выдать или забрать официальную галочку рядом с именем игрока.", "✅ Grant Verified": "✅ Выдать галочку", "✕ Revoke": "✕ Отозвать", "🗑 Force Delete Token": "🗑 Принудительно удалить токен", "Select a token to permanently remove it from the exchange.": "Выберите токен, чтобы навсегда убрать его с биржи.", "Loading tokens...": "Загрузка токенов...", "🗑 Force Delete Selected Token": "🗑 Удалить выбранный токен", "🐣 Easter Event": "🐣 Пасхальный ивент", "Floating egg appears for online players every 20–60s. Collect currency, buy skins.": "Летающее яйцо появляется у онлайн-игроков каждые 20–60 сек. Собирайте валюту, покупайте скины.", "Duration (minutes):": "Длительность (минуты):", "e.g. 60": "напр. 60", "Open Egg price (eggs)": "Цена Open Egg (яйца)", "Eggi Skin price (eggs)": "Цена скина Eggi (яйца)", "➕ 3rd Custom Item": "➕ 3-й свой предмет", "Category:": "Категория:", "— select category —": "— выберите категорию —", "🗝 Keys": "🗝 Ключи", "📦 Boxes": "📦 Боксы", "🎨 Skins": "🎨 Скины", "💎 Currency": "💎 Валюта", "Item:": "Предмет:", "Price (eggs):": "Цена (яйца):", "No active event": "Нет активного ивента", "🐣 Start Event": "🐣 Запустить ивент", "📄 Start Event in Paper.io": "📄 Запустить ивент в Paper.io", "Players will be redirected to": "Игроков перенаправят на", "instead of paper.html for the specified duration. 1 min = 24 hours.": "вместо paper.html на указанное время. 1 мин = 24 часа.", "Duration:": "Длительность:", "3 minutes": "3 минуты", "20 minutes": "20 минут", "5 hours": "5 часов", "10 hours": "10 часов", "24 hours": "24 часа", "⏳ Countdown Timer": "⏳ Таймер обратного отсчёта", "Shows a live countdown to all online players.": "Показывает живой отсчёт всем онлайн-игрокам.", "Title text (white by default)": "Текст заголовка (по умолчанию белый)", "e.g. Event starts in...": "напр. Ивент начнётся через...", "Duration (minutes)": "Длительность (минуты)", "minutes": "минуты", "Timer color (default yellow)": "Цвет таймера (по умолчанию жёлтый)", "Size": "Размер", "Small": "Маленький", "Large": "Большой", "Opacity (%)": "Прозрачность (%)", "▶ Start": "▶ Старт", "🍀 Fuse Lucky Time": "🍀 Счастливое время Fuse", "During Lucky Time the Fuse tab glows green and players get boosted bonus skin chance.": "Во время Счастливого времени вкладка Fuse светится зелёным, а у игроков повышен шанс бонусного скина.", "🍀 Start Lucky Time": "🍀 Запустить Счастливое время", "🌍 Countries (": "🌍 Страны (", "🔄 Refresh list": "🔄 Обновить список", "+ Cells": "+ Клетки", "+ Units (each)": "+ Юниты (каждого вида)", "🛡 Remove shield": "🛡 Снять щит", "⏸ Pause wars": "⏸ Пауза войн", "▶ Resume wars": "▶ Возобновить войны", "🏳 Reset flag": "🏳 Сбросить флаг", "✏️ Rename": "✏️ Переименовать", "🗑 Delete": "🗑 Удалить", "🌍 Country creation ban": "🌍 Запрет создания страны", "The player cannot create a country for the chosen time (a conquered player is auto-banned for 3 days).": "Игрок не сможет создать страну на выбранное время (захваченный игрок автоматически блокируется на 3 дня).", "7 days": "7 дней", "30 days": "30 дней", "Forever": "Навсегда", "🚫 Ban creating": "🚫 Запретить", "✅ Allow": "✅ Разрешить", "🔍 Status": "🔍 Статус", "🔧 Section tech break": "🔧 Техперерыв раздела", "Close one section (pets, quests, countries, games…) while the rest of the game keeps working. Admins can still open it.": "Закрыть один раздел (питомцы, квесты, страны, игры…), пока остальная игра работает. Админы всё равно смогут его открыть.", "Section": "Раздел", "Minutes (0 = until stopped)": "Минуты (0 = пока не отключу)", "▶ Start break": "▶ Начать перерыв", "■ End break": "■ Закончить перерыв", "No sections are closed": "Все разделы открыты", "Closed sections:": "Закрытые разделы:", "Clipboard is empty — copy a save first": "Буфер пуст — сначала скопируйте сохранение", "Clipboard is empty": "Буфер пуст", "Discount must be 1–90%": "Скидка должна быть 1–90%", "Effects cleared": "Эффекты сброшены", "Enter a question": "Введите вопрос", "Enter a reason": "Введите причину", "Enter an XP amount": "Введите количество XP", "Event stopped": "Ивент остановлен", "Firebase not ready": "Firebase не готов", "Maximum 4 options": "Максимум 4 варианта", "Minimum 2 options": "Минимум 2 варианта", "Need at least 2 options": "Нужно минимум 2 варианта", "Select a game first": "Сначала выберите игру", "Select a player first": "Сначала выберите игрока", "Select a player": "Выберите игрока", "Select a target player first": "Сначала выберите игрока-цель", "Select at least one effect": "Выберите хотя бы один эффект", "↺ UI reset sent": "↺ Сброс интерфейса отправлен", "✂️ Temp skin revoked for all": "✂️ Временный скин отозван у всех", "✅ Maintenance ended": "✅ Техперерыв окончен", "✏️ Enter letter text (min 5 chars)": "✏️ Введите текст письма (мин. 5 символов)", "✨ Effects active!": "✨ Эффекты включены!", "✨ Effects sent!": "✨ Эффекты отправлены!", "❌ Download failed": "❌ Не удалось скачать", "❌ Failed to copy save": "❌ Не удалось скопировать сохранение", "❌ Failed to paste save": "❌ Не удалось вставить сохранение", "❌ No cloud save found for this player": "❌ У игрока нет облачного сохранения", "🌀 UI Chaos sent!": "🌀 Хаос интерфейса отправлен!", "🎨 Temp skin removed": "🎨 Временный скин убран", "🎵 Music stopped": "🎵 Музыка остановлена", "🏷 Pass discount removed": "🏷 Скидка на пропуск убрана", "🐾 Temp pet revoked for everyone": "🐾 Временный питомец отозван у всех", "💬 Message queued": "💬 Сообщение поставлено в очередь", "🔧 Maintenance started": "🔧 Техперерыв начат", "🗳 Poll sent!": "🗳 Опрос отправлен!", "🧹 Pet revoke list cleared": "🧹 Список отзыва питомцев очищен", "✅ EK action queued": "✅ Действие с EK поставлено в очередь", "📢 Sent to online players!": "📢 Отправлено онлайн-игрокам!", "📢 Sent to all!": "📢 Отправлено всем!", "⏩ Skipped for online players!": "⏩ Пропущено для онлайн-игроков!", "⏩ Skipped for all!": "⏩ Пропущено для всех!", "🚫 Ban queued": "🚫 Бан поставлен в очередь", "✅ Unban queued": "✅ Разбан поставлен в очередь", "✕ Verified revoked": "✕ Галочка отозвана", "Select a country": "Выберите страну", "✅ Country creation allowed again": "✅ Создание страны снова разрешено", "🏳 Flag reset": "🏳 Флаг сброшен", "⏸ Wars paused": "⏸ Войны приостановлены", "▶ Wars resumed": "▶ Войны возобновлены", "🛡 Shield removed": "🛡 Щит снят", "🗑 Country deleted": "🗑 Страна удалена", "✅ Country creation ban removed": "✅ Запрет на создание страны снят", "⏭ End now": "⏭ Завершить", "Right after the poll": "Сразу после опроса", "🎵 Music": "🎵 Музыка", "🎬 Video": "🎬 Видео", "🎁 Opening": "🎁 Открытие", "All effects": "Все эффекты", "🎄 Christmas": "🎄 Рождество", "🧊 Ice": "🧊 Лёд", "❅ Snowflakes": "❅ Снежинки", "⏭ Poll ended": "⏭ Опрос завершён", "🗑 Poll removed": "🗑 Опрос убран", "No active poll": "Нет активного опроса", "Block admins too (as players see it)": "Блокировать и админов (как видят игроки)", "Close one section (pets, quests, countries, games…) while the rest of the game keeps working.": "Закрыть один раздел (питомцы, квесты, страны, игры…), пока остальная игра работает.", "Apply to admins too": "Применять и к админам", "Select all effects": "Выбрать все эффекты", "📋 Copy": "📋 Копировать", "🧹 Clear": "🧹 Очистить", "✅ No errors": "✅ Ошибок нет", "📋 Copied": "📋 Скопировано", "♟ Chess pieces": "♟ Шахматные фигуры", "🔥 Streak": "🔥 Стрик", "🔥 Restore lost streak": "🔥 Восстановить потерянный стрик", "Set streak": "Поставить стрик", "Days": "Дни", "Restore: brings back the streak the player lost (or the number you enter). Set: sets exactly that many days.": "Восстановить: возвращает потерянный игроком стрик (или число, которое введёшь). Поставить: ставит ровно столько дней.", "Enter the number of days": "Введи число дней"}, "patterns": [["^✅ KSPT action queued for (.+)$", "✅ Действие с KSPT для {0} поставлено в очередь"], ["^✅ Paid Pass queued for (.+)$", "✅ Платный пропуск для {0} поставлен в очередь"], ["^✅ Save applied to (.+)$", "✅ Сохранение применено к {0}"], ["^📋 Copied save from (.+)$", "📋 Сохранение игрока {0} скопировано"], ["^🗑 Removed (.+) from leaderboard$", "🗑 {0} убран из лидерборда"], ["^🎫 \\+(\\d+) tickets queued$", "🎫 +{0} билетов поставлено в очередь"], ["^➖ -(\\d+) tickets queued$", "➖ −{0} билетов поставлено в очередь"], ["^⭐ \\+(\\d+) Pass XP queued$", "⭐ +{0} XP Pass поставлено в очередь"], ["^🎁 (.+) opening queued$", "🎁 Открытие «{0}» поставлено в очередь"], ["^🎁 (.+) sent to online players!$", "🎁 «{0}» отправлено онлайн-игрокам!"], ["^🎁 (.+) sent to all!$", "🎁 «{0}» отправлено всем!"], ["^🎫 \\+(\\d+) tickets sent to (online players|all)!$", "🎫 +{0} билетов отправлено ({1})!"], ["^⭐ \\+(\\d+) Pass XP sent to (online players|all)!$", "⭐ +{0} XP Pass отправлено ({1})!"], ["^🏅 Rank \\\"(.*)\\\" set for player$", "🏅 Ранг «{0}» установлен игроку"], ["^🎵 Sent: (.+) for (\\d+)s$", "🎵 Отправлено: {0} на {1} сек"], ["^⚡ Event x(\\d+) started!$", "⚡ Ивент x{0} запущен!"], ["^🚫 Country creation ban set for (.+)$", "🚫 Запрет создания страны установлен для {0}"], ["^🗺 \\+(\\d+) cells$", "🗺 +{0} клеток"], ["^✅ (KSPT|EK) \\+(\\d+)$", "✅ {0} +{1}"], ["^✏️ Renamed → (.+)$", "✏️ Переименована → {0}"]]};
+const ADM_RU = {"dict": {"🛡 Admin Panel": "🛡 Панель администратора", "✕ Close": "✕ Закрыть", "🌐 Global": "🌐 Глобальные", "Global": "Глобальные", "Effects": "Эффекты", "Mod": "Модерация", "Other": "Прочее", "✨ Effects": "✨ Эффекты", "🔨 Mod": "🔨 Модерация", "⚙️ Other": "⚙️ Прочее", "📢 Broadcast Message": "📢 Сообщение всем", "Message for all players…": "Сообщение для всех игроков…", "Duration": "Длительность", "3 sec": "3 сек", "5 sec": "5 сек", "10 sec": "10 сек", "20 sec": "20 сек", "30 sec": "30 сек", "15 sec": "15 сек", "Color": "Цвет", "White": "Белый", "Yellow": "Жёлтый", "Red": "Красный", "Green": "Зелёный", "Black": "Чёрный", "Online players only": "Только онлайн-игроки", "Online only": "Только онлайн", "📢 Send to All": "📢 Отправить всем", "🗳 Send Poll": "🗳 Отправить опрос", "Question for all players…": "Вопрос для всех игроков…", "Option 1": "Вариант 1", "Option 2": "Вариант 2", "🟢 Green": "🟢 Зелёный", "🔴 Red": "🔴 Красный", "🔵 Blue": "🔵 Синий", "🩷 Pink": "🩷 Розовый", "🟡 Yellow": "🟡 Жёлтый", "🟠 Orange": "🟠 Оранжевый", "🟣 Purple": "🟣 Фиолетовый", "🩵 Teal": "🩵 Бирюзовый", "⬜ White": "⬜ Белый", "⬛ Black": "⬛ Чёрный", "🟤 Brown": "🟤 Коричневый", "🩶 Steel": "🩶 Стальной", "💗 Magenta": "💗 Пурпурный", "🩵 Cyan": "🩵 Голубой", "🌿 Lime": "🌿 Лаймовый", "+ Add Option": "+ Добавить вариант", "− Remove": "− Убрать", "1 min": "1 мин", "⚡ Tap Event": "⚡ Тап-ивент", "Multiplier": "Множитель", "sec": "сек", "Background": "Фон", "Default": "По умолчанию", "Forest": "Лес", "Space": "Космос", "Heaven": "Рай", "Hell": "Ад", "Math": "Математика", "Code": "Код", "Computer Club": "Компьютерный клуб", "Lighting": "Молния", "Fire (tap boost)": "Огонь (буст тапов)", "Ogon (overdrive)": "Огонь (овердрайв)", "💣 Bomb In The Water": "💣 Бомба в воде", "🟫 Dirt": "🟫 Грязь", "🏦 Bank": "🏦 Банк", "💎 Elite": "💎 Элита", "🐰 Easter Bunny": "🐰 Пасхальный кролик", "🐾 Zoo": "🐾 Зоопарк", "💎 Diamond": "💎 Алмаз", "🏖 Beach": "🏖 Пляж", "🥙 Kebab Restaurant": "🥙 Шаурмичная", "👑 King Street": "👑 Королевская улица", "🏰 Big Castle": "🏰 Большой замок", "🛡 Admin Abuse": "🛡 Админ-абуз", "😂 Meme World": "😂 Мир мемов", "🕳 Black Hole": "🕳 Чёрная дыра", "🌑 Alone": "🌑 Одиночество", "🔪 Scary Place": "🔪 Страшное место", "▶ Start Event": "▶ Запустить ивент", "■ Stop": "■ Стоп", "🎬 Background Video for All": "🎬 Фоновое видео для всех", "Replaces background with looping video (360×640).": "Заменяет фон зацикленным видео (360×640).", "— None (stop) —": "— Нет (остановить) —", "5 min": "5 мин", "10 min": "10 мин", "30 min": "30 мин", "1 hour": "1 час", "▶ Play for All": "▶ Включить всем", "🎁 Give Opening to All": "🎁 Выдать открытие всем", "Noob Box": "Нуб бокс", "Capsule": "Капсула", "Gold Capsule": "Золотая капсула", "Glitch Box": "Глитч бокс", "🌀 Glitch Fragment": "🌀 Глитч-фрагмент", "💎 Diamond Capsule": "💎 Алмазная капсула", "🎀 Cuteness Box": "🎀 Бокс милоты", "Key Box": "Бокс с ключом", "Fortune Wheel Spin": "Прокрутка колеса фортуны", "💣 Bomb Box": "💣 Бум бокс", "🥚 Easter Egg": "🥚 Пасхальное яйцо", "🎁 Gift: 1h Income": "🎁 Подарок: 1 ч дохода", "🎁 Gift: Noob Box": "🎁 Подарок: Нуб бокс", "🎁 Gift: Bomb Box": "🎁 Подарок: Бум бокс", "🎁 Gift: 3 Tickets": "🎁 Подарок: 3 билета", "🎁 Gift: Letter": "🎁 Подарок: письмо", "Noob Safe": "Нуб сейф", "Iron Safe": "Железный сейф", "💎 Elite Safe": "💎 Элитный сейф", "🟡 Yellow Key": "🟡 Жёлтый ключ", "🟢 Green Key": "🟢 Зелёный ключ", "🔴 Red Key": "🔴 Красный ключ", "🔵 Blue Key": "🔵 Синий ключ", "⚫ Black Key": "⚫ Чёрный ключ", "💎 Diamond Key": "💎 Алмазный ключ", "👑 Admin Key": "👑 Админ-ключ", "🎁 Give All": "🎁 Выдать всем", "Emoji": "Эмодзи", "Letter text (5-250 chars)...": "Текст письма (5–250 символов)...", "⏩ Skip Cooldown for All": "⏩ Пропустить кулдаун всем", "Fortune Wheel": "Колесо фортуны", "Ticket Regen": "Восстановление билетов", "Overdrive Boost": "Буст овердрайва", "Safe Purchase": "Покупка сейфа", "Skip Fuse": "Пропуск Fuse", "Pet Incubation": "Инкубация питомца", "ALL Cooldowns": "ВСЕ кулдауны", "⏩ Skip": "⏩ Пропустить", "🎫 Give Tickets to All": "🎫 Выдать билеты всем", "Count": "Количество", "🎫 Give All": "🎫 Выдать всем", "⭐ Give KSPT Pass XP to All": "⭐ Выдать XP KSPT Pass всем", "XP amount": "Количество XP", "⭐ Give All": "⭐ Выдать всем", "🎨 Temp Skin for All": "🎨 Временный скин для всех", "Default (reset)": "По умолчанию (сброс)", "What": "Что", "1 minute": "1 минута", "5 minutes": "5 минут", "30 minutes": "30 минут", "6 hours": "6 часов", "1 day": "1 день", "3 days": "3 дня", "1 week": "1 неделя", "🎨 Apply to All": "🎨 Применить всем", "✂️ Revoke": "✂️ Отозвать", "🐾 Temp Pet for All": "🐾 Временный питомец для всех", "🐭 Mouse": "🐭 Мышь", "🐹 Hamster": "🐹 Хомяк", "🐰 Rabbit": "🐰 Кролик", "🦊 Fox": "🦊 Лиса", "🐺 Wolf": "🐺 Волк", "🐼 Panda": "🐼 Панда", "🐊 Crocodile": "🐊 Крокодил", "🐻 Bear": "🐻 Медведь", "🦍 Gorilla": "🦍 Горилла", "🐘 Elephant": "🐘 Слон", "🦏 Rhino": "🦏 Носорог", "🦁 Lion": "🦁 Лев", "Duration, minutes": "Длительность, минуты", "Minutes": "Минуты", "🐾 Apply to All": "🐾 Применить всем", "🚫 Force Remove Pet": "🚫 Принудительно убрать питомца", "Only temporary copies (keep real pets)": "Только временные копии (настоящих питомцев не трогать)", "🚫 Remove from all": "🚫 Убрать у всех", "🧹 Clear list": "🧹 Очистить список", "Saved in the database, so players who were offline lose the pet when they next open the game.": "Сохраняется в базе, поэтому игроки, которых не было онлайн, потеряют питомца при следующем входе.", "🍖 Free Food for All": "🍖 Бесплатная еда для всех", "Snack (+10%)": "Перекус (+10%)", "Small (+20%)": "Малая (+20%)", "Medium (+30%)": "Средняя (+30%)", "Large (+50%)": "Большая (+50%)", "🍖 Give to All": "🍖 Выдать всем", "🎵 Force Music for All": "🎵 Принудительная музыка для всех", "Calm": "Спокойная", "Funny": "Весёлая", "Event Song": "Песня ивента", "Brainrot Song": "Брейнрот-песня", "Diamond Melody": "Алмазная мелодия", "2 min": "2 мин", "3 min": "3 мин", "🎵 Play for All": "🎵 Включить всем", "🔧 Maintenance Break": "🔧 Технический перерыв", "Show a maintenance screen to all players. Choose reason and end time.": "Показать всем игрокам экран техперерыва. Выберите причину и время окончания.", "Reason": "Причина", "Technical issues": "Технические неполадки", "System update": "Обновление системы", "Database maintenance": "Обслуживание базы данных", "Security patch": "Патч безопасности", "✏️ Custom reason...": "✏️ Своя причина...", "Write custom reason...": "Напишите свою причину...", "End time": "Время окончания", "Approximate text": "Примерный текст", "Exact timer": "Точный таймер", "e.g. ~30 minutes": "напр. ~30 минут", "10 minutes": "10 минут", "2 hours": "2 часа", "🔧 Start Maintenance": "🔧 Начать техперерыв", "✕ End Maintenance": "✕ Закончить техперерыв", "✨ Visual Effects": "✨ Визуальные эффекты", "Check effects to enable. Multiple can run simultaneously.": "Отметьте эффекты для включения. Можно несколько сразу.", "🌈 Colorful Light Rays": "🌈 Разноцветные лучи", "Weak": "Слабо", "Med": "Средне", "Strong": "Сильно", "🌧 Rain": "🌧 Дождь", "❄️ Snow": "❄️ Снег", "⚡ Lightning": "⚡ Молния", "🎤 Concert Lights": "🎤 Концертные огни", "🪙 Floating KSPT Coins": "🪙 Летающие монеты KSPT", "🥁 Beat (Screen Shake)": "🥁 Бит (тряска экрана)", "☯️ YingYang (B&W Mode)": "☯️ Инь-Ян (чёрно-белый режим)", "🔥 Heat Wave (Screen Distortion)": "🔥 Жара (искажение экрана)", "🌀 Vortex (Spinning UI)": "🌀 Вихрь (вращение интерфейса)", "🪞 Mirror Flip (UI Flips)": "🪞 Зеркало (переворот интерфейса)", "✨ Apply": "✨ Применить", "■ Stop All": "■ Остановить все", "🌀 UI Chaos": "🌀 Хаос интерфейса", "Temporarily transforms the interface for all players.": "Временно меняет интерфейс у всех игроков.", "Rotate": "Поворот", "None": "Нет", "🙃 Upside Down (180°)": "🙃 Вверх ногами (180°)", "↻ 90° Right": "↻ 90° вправо", "↺ 90° Left": "↺ 90° влево", "↗ 45° Tilt": "↗ Наклон 45°", "Scale": "Масштаб", "Normal (100%)": "Обычный (100%)", "Tiny (50%)": "Крошечный (50%)", "Small (70%)": "Маленький (70%)", "Big (130%)": "Большой (130%)", "Huge (160%)": "Огромный (160%)", "🌀 Apply": "🌀 Применить", "↺ Reset": "↺ Сброс", "🪙 Coin Control": "🪙 Управление монетой", "Move the main coin for all players.": "Двигает главную монету у всех игроков.", "Direction": "Направление", "↻ Clockwise": "↻ По часовой", "↺ Counter-clockwise": "↺ Против часовой", "↕ Axis (flip)": "↕ Ось (переворот)", "Speed": "Скорость", "🐢 Slow": "🐢 Медленно", "➡️ Medium": "➡️ Средне", "⚡ Fast": "⚡ Быстро", "1 sec": "1 сек", "🪙 Apply": "🪙 Применить", "👤 Select Player": "👤 Выбор игрока", "Showing up to 200 players from leaderboard.": "Показано до 200 игроков из лидерборда.", "🔄 Refresh": "🔄 Обновить", "💾 Save Backup / Transfer": "💾 Бэкап / перенос сохранения", "Copy the selected player's full save (like a backup), then select another player and paste it onto them — handy when someone switches devices.": "Скопируйте полное сохранение выбранного игрока (как бэкап), затем выберите другого игрока и вставьте — удобно, когда человек меняет устройство.", "📋 Copy Save": "📋 Копировать сохранение", "📥 Paste to Selected": "📥 Вставить выбранному", "⬇️ Download Backup File": "⬇️ Скачать файл бэкапа", "Clipboard is empty. Select a player above and press \"Copy Save\".": "Буфер пуст. Выберите игрока выше и нажмите «Копировать сохранение».", "Set": "Установить", "Add": "Добавить", "Apply": "Применить", "👑 KSPT Pass": "👑 KSPT Pass", "Give Paid Pass": "Выдать платный пропуск", "🥚 Egg Coins": "🥚 Яичные монеты", "🎨 Player Skins": "🎨 Скины игрока", "👁 View Skins": "👁 Показать скины", "+ Give": "+ Выдать", "− Take": "− Забрать", "🐾 Pets": "🐾 Питомцы", "🚫 Take pet": "🚫 Забрать питомца", "Removes this pet from the selected player (temporary or real). If they are offline it is applied on their next login.": "Убирает этого питомца у выбранного игрока (временного или настоящего). Если он оффлайн — применится при следующем входе.", "⚗️ Fuse Skins": "⚗️ Fuse-скины", "🛒 EK Shop Skins": "🛒 Скины из EK Shop", "Computer Club (BG)": "Компьютерный клуб (фон)", "🎁 Give Opening": "🎁 Выдать открытие", "🎁 Give": "🎁 Выдать", "🏅 Set Rank": "🏅 Установить ранг", "— Auto (by rate) —": "— Авто (по доходу) —", "Noob": "Нуб", "Player": "Игрок", "Veteran": "Ветеран", "Master": "Мастер", "Legend": "Легенда", "Champion": "Чемпион", "Divine": "Божественный", "God": "Бог", "Admin": "Админ", "Creator": "Создатель", "Hacker": "Хакер", "Titan": "Титан", "Toxic": "Токсик", "Banned": "Забанен", "🏅 Set": "🏅 Установить", "🎫 Tickets": "🎫 Билеты", "🎫 Give": "🎫 Выдать", "➖ Take": "➖ Забрать", "⭐ KSPT Pass XP": "⭐ XP KSPT Pass", "⭐ Give": "⭐ Выдать", "🚫 Ban / Unban": "🚫 Бан / Разбан", "🚫 Ban": "🚫 Забанить", "✅ Unban": "✅ Разбанить", "💬 Personal Message": "💬 Личное сообщение", "Message for selected player…": "Сообщение для выбранного игрока…", "💬 Send Message": "💬 Отправить сообщение", "🗑 Remove from Leaderboard": "🗑 Убрать из лидерборда", "Permanently removes selected player from leaderboard for everyone.": "Навсегда убирает выбранного игрока из лидерборда у всех.", "🗑 Remove": "🗑 Убрать", "♻️ Restore": "♻️ Восстановить", "Clear Game Record": "Очистить рекорд в игре", "Resets selected game score to 0 and removes player from leaderboard for that game.": "Сбрасывает рекорд в выбранной игре до 0 и убирает игрока из лидерборда этой игры.", "— select game —": "— выберите игру —", "Clear": "Очистить", "Refresh list from player": "Обновить список у игрока", "🏷 KSPT Pass Discount": "🏷 Скидка на KSPT Pass", "Base price is 90 EK. The discount applies to every player who has not bought the pass yet (also those who open the game later, while it lasts).": "Базовая цена 90 EK. Скидка действует на всех, кто ещё не купил пропуск (в том числе на тех, кто зайдёт позже, пока она действует).", "Discount, %": "Скидка, %", "Until the end of the pass": "До конца пропуска", "🏷 Apply": "🏷 Применить", "✕ Remove": "✕ Убрать", "✅ Verified Badge": "✅ Значок верификации", "Grant or revoke the official verified checkmark next to a player's name.": "Выдать или забрать официальную галочку рядом с именем игрока.", "✅ Grant Verified": "✅ Выдать галочку", "✕ Revoke": "✕ Отозвать", "🗑 Force Delete Token": "🗑 Принудительно удалить токен", "Select a token to permanently remove it from the exchange.": "Выберите токен, чтобы навсегда убрать его с биржи.", "Loading tokens...": "Загрузка токенов...", "🗑 Force Delete Selected Token": "🗑 Удалить выбранный токен", "🐣 Easter Event": "🐣 Пасхальный ивент", "Floating egg appears for online players every 20–60s. Collect currency, buy skins.": "Летающее яйцо появляется у онлайн-игроков каждые 20–60 сек. Собирайте валюту, покупайте скины.", "Duration (minutes):": "Длительность (минуты):", "e.g. 60": "напр. 60", "Open Egg price (eggs)": "Цена Open Egg (яйца)", "Eggi Skin price (eggs)": "Цена скина Eggi (яйца)", "➕ 3rd Custom Item": "➕ 3-й свой предмет", "Category:": "Категория:", "— select category —": "— выберите категорию —", "🗝 Keys": "🗝 Ключи", "📦 Boxes": "📦 Боксы", "🎨 Skins": "🎨 Скины", "💎 Currency": "💎 Валюта", "Item:": "Предмет:", "Price (eggs):": "Цена (яйца):", "No active event": "Нет активного ивента", "🐣 Start Event": "🐣 Запустить ивент", "📄 Start Event in Paper.io": "📄 Запустить ивент в Paper.io", "Players will be redirected to": "Игроков перенаправят на", "instead of paper.html for the specified duration. 1 min = 24 hours.": "вместо paper.html на указанное время. 1 мин = 24 часа.", "Duration:": "Длительность:", "3 minutes": "3 минуты", "20 minutes": "20 минут", "5 hours": "5 часов", "10 hours": "10 часов", "24 hours": "24 часа", "⏳ Countdown Timer": "⏳ Таймер обратного отсчёта", "Shows a live countdown to all online players.": "Показывает живой отсчёт всем онлайн-игрокам.", "Title text (white by default)": "Текст заголовка (по умолчанию белый)", "e.g. Event starts in...": "напр. Ивент начнётся через...", "Duration (minutes)": "Длительность (минуты)", "minutes": "минуты", "Timer color (default yellow)": "Цвет таймера (по умолчанию жёлтый)", "Size": "Размер", "Small": "Маленький", "Large": "Большой", "Opacity (%)": "Прозрачность (%)", "▶ Start": "▶ Старт", "🍀 Fuse Lucky Time": "🍀 Счастливое время Fuse", "During Lucky Time the Fuse tab glows green and players get boosted bonus skin chance.": "Во время Счастливого времени вкладка Fuse светится зелёным, а у игроков повышен шанс бонусного скина.", "🍀 Start Lucky Time": "🍀 Запустить Счастливое время", "🌍 Countries (": "🌍 Страны (", "🔄 Refresh list": "🔄 Обновить список", "+ Cells": "+ Клетки", "+ Units (each)": "+ Юниты (каждого вида)", "🛡 Remove shield": "🛡 Снять щит", "⏸ Pause wars": "⏸ Пауза войн", "▶ Resume wars": "▶ Возобновить войны", "🏳 Reset flag": "🏳 Сбросить флаг", "✏️ Rename": "✏️ Переименовать", "🗑 Delete": "🗑 Удалить", "🌍 Country creation ban": "🌍 Запрет создания страны", "The player cannot create a country for the chosen time (a conquered player is auto-banned for 3 days).": "Игрок не сможет создать страну на выбранное время (захваченный игрок автоматически блокируется на 3 дня).", "7 days": "7 дней", "30 days": "30 дней", "Forever": "Навсегда", "🚫 Ban creating": "🚫 Запретить", "✅ Allow": "✅ Разрешить", "🔍 Status": "🔍 Статус", "🔧 Section tech break": "🔧 Техперерыв раздела", "Close one section (pets, quests, countries, games…) while the rest of the game keeps working. Admins can still open it.": "Закрыть один раздел (питомцы, квесты, страны, игры…), пока остальная игра работает. Админы всё равно смогут его открыть.", "Section": "Раздел", "Minutes (0 = until stopped)": "Минуты (0 = пока не отключу)", "▶ Start break": "▶ Начать перерыв", "■ End break": "■ Закончить перерыв", "No sections are closed": "Все разделы открыты", "Closed sections:": "Закрытые разделы:", "Clipboard is empty — copy a save first": "Буфер пуст — сначала скопируйте сохранение", "Clipboard is empty": "Буфер пуст", "Discount must be 1–90%": "Скидка должна быть 1–90%", "Effects cleared": "Эффекты сброшены", "Enter a question": "Введите вопрос", "Enter a reason": "Введите причину", "Enter an XP amount": "Введите количество XP", "Event stopped": "Ивент остановлен", "Firebase not ready": "Firebase не готов", "Maximum 4 options": "Максимум 4 варианта", "Minimum 2 options": "Минимум 2 варианта", "Need at least 2 options": "Нужно минимум 2 варианта", "Select a game first": "Сначала выберите игру", "Select a player first": "Сначала выберите игрока", "Select a player": "Выберите игрока", "Select a target player first": "Сначала выберите игрока-цель", "Select at least one effect": "Выберите хотя бы один эффект", "↺ UI reset sent": "↺ Сброс интерфейса отправлен", "✂️ Temp skin revoked for all": "✂️ Временный скин отозван у всех", "✅ Maintenance ended": "✅ Техперерыв окончен", "✏️ Enter letter text (min 5 chars)": "✏️ Введите текст письма (мин. 5 символов)", "✨ Effects active!": "✨ Эффекты включены!", "✨ Effects sent!": "✨ Эффекты отправлены!", "❌ Download failed": "❌ Не удалось скачать", "❌ Failed to copy save": "❌ Не удалось скопировать сохранение", "❌ Failed to paste save": "❌ Не удалось вставить сохранение", "❌ No cloud save found for this player": "❌ У игрока нет облачного сохранения", "🌀 UI Chaos sent!": "🌀 Хаос интерфейса отправлен!", "🎨 Temp skin removed": "🎨 Временный скин убран", "🎵 Music stopped": "🎵 Музыка остановлена", "🏷 Pass discount removed": "🏷 Скидка на пропуск убрана", "🐾 Temp pet revoked for everyone": "🐾 Временный питомец отозван у всех", "💬 Message queued": "💬 Сообщение поставлено в очередь", "🔧 Maintenance started": "🔧 Техперерыв начат", "🗳 Poll sent!": "🗳 Опрос отправлен!", "🧹 Pet revoke list cleared": "🧹 Список отзыва питомцев очищен", "✅ EK action queued": "✅ Действие с EK поставлено в очередь", "📢 Sent to online players!": "📢 Отправлено онлайн-игрокам!", "📢 Sent to all!": "📢 Отправлено всем!", "⏩ Skipped for online players!": "⏩ Пропущено для онлайн-игроков!", "⏩ Skipped for all!": "⏩ Пропущено для всех!", "🚫 Ban queued": "🚫 Бан поставлен в очередь", "✅ Unban queued": "✅ Разбан поставлен в очередь", "✕ Verified revoked": "✕ Галочка отозвана", "Select a country": "Выберите страну", "✅ Country creation allowed again": "✅ Создание страны снова разрешено", "🏳 Flag reset": "🏳 Флаг сброшен", "⏸ Wars paused": "⏸ Войны приостановлены", "▶ Wars resumed": "▶ Войны возобновлены", "🛡 Shield removed": "🛡 Щит снят", "🗑 Country deleted": "🗑 Страна удалена", "✅ Country creation ban removed": "✅ Запрет на создание страны снят", "⏭ End now": "⏭ Завершить", "Right after the poll": "Сразу после опроса", "🎵 Music": "🎵 Музыка", "🎬 Video": "🎬 Видео", "🎁 Opening": "🎁 Открытие", "All effects": "Все эффекты", "🎄 Christmas": "🎄 Рождество", "🧊 Ice": "🧊 Лёд", "❅ Snowflakes": "❅ Снежинки", "⏭ Poll ended": "⏭ Опрос завершён", "🗑 Poll removed": "🗑 Опрос убран", "No active poll": "Нет активного опроса", "Block admins too (as players see it)": "Блокировать и админов (как видят игроки)", "Close one section (pets, quests, countries, games…) while the rest of the game keeps working.": "Закрыть один раздел (питомцы, квесты, страны, игры…), пока остальная игра работает.", "Apply to admins too": "Применять и к админам", "Select all effects": "Выбрать все эффекты", "📋 Copy": "📋 Копировать", "🧹 Clear": "🧹 Очистить", "✅ No errors": "✅ Ошибок нет", "📋 Copied": "📋 Скопировано", "♟ Chess pieces": "♟ Шахматные фигуры", "🔥 Streak": "🔥 Стрик", "🔥 Restore lost streak": "🔥 Восстановить потерянный стрик", "Set streak": "Поставить стрик", "Days": "Дни", "Restore: brings back the streak the player lost (or the number you enter). Set: sets exactly that many days.": "Восстановить: возвращает потерянный игроком стрик (или число, которое введёшь). Поставить: ставит ровно столько дней.", "Enter the number of days": "Введи число дней"}, "patterns": [["^✅ KSPT action queued for (.+)$", "✅ Действие с KSPT для {0} поставлено в очередь"], ["^✅ Paid Pass queued for (.+)$", "✅ Платный пропуск для {0} поставлен в очередь"], ["^✅ Save applied to (.+)$", "✅ Сохранение применено к {0}"], ["^📋 Copied save from (.+)$", "📋 Сохранение игрока {0} скопировано"], ["^🗑 Removed (.+) from leaderboard$", "🗑 {0} убран из лидерборда"], ["^🎫 \\+(\\d+) tickets queued$", "🎫 +{0} билетов поставлено в очередь"], ["^➖ -(\\d+) tickets queued$", "➖ −{0} билетов поставлено в очередь"], ["^⭐ \\+(\\d+) Pass XP queued$", "⭐ +{0} XP Pass поставлено в очередь"], ["^🎁 (.+) opening queued$", "🎁 Открытие «{0}» поставлено в очередь"], ["^🎁 (.+) sent to online players!$", "🎁 «{0}» отправлено онлайн-игрокам!"], ["^🎁 (.+) sent to all!$", "🎁 «{0}» отправлено всем!"], ["^🎫 \\+(\\d+) tickets sent to (online players|all)!$", "🎫 +{0} билетов отправлено ({1})!"], ["^⭐ \\+(\\d+) Pass XP sent to (online players|all)!$", "⭐ +{0} XP Pass отправлено ({1})!"], ["^🏅 Rank \\\"(.*)\\\" set for player$", "🏅 Ранг «{0}» установлен игроку"], ["^🎵 Sent: (.+) for (\\d+)s$", "🎵 Отправлено: {0} на {1} сек"], ["^⚡ Event x(\\d+) started!$", "⚡ Ивент x{0} запущен!"], ["^🚫 Country creation ban set for (.+)$", "🚫 Запрет создания страны установлен для {0}"], ["^🗺 \\+(\\d+) cells$", "🗺 +{0} клеток"], ["^✅ (KSPT|EK) \\+(\\d+)$", "✅ {0} +{1}"], ["^✏️ Renamed → (.+)$", "✏️ Переименована → {0}"]]};
 const ADM_ARG = { 'online players': 'онлайн-игрокам', 'all': 'всем' };
 function admIsRu() { return typeof currentLang !== 'undefined' && currentLang === 'ru'; }
 function admTr(s) {
@@ -20998,6 +21075,23 @@ async function adminGiveFoodAll() {
   await _db.ref('admin/giveFood').set({ foodId, onlineOnly, ts: Date.now() });
   setTimeout(() => _db.ref('admin/giveFood').remove(), 10000);
   showToast(`🍖 Free "${foodId}" food sent to ${onlineOnly ? 'online players' : 'all'}!`);
+}
+
+/* ---- GLOBAL: Temp button theme for all ---- */
+async function adminSetTempTheme() {
+  if (!_isAdminUser()) return;
+  const theme = document.getElementById('apThemeId').value;
+  const dur = Number(document.getElementById('apThemeDur').value) || 3600;
+  const onlineOnly = document.getElementById('apThemeOnline')?.checked || false;
+  const lock = document.getElementById('apThemeLock')?.checked || false;
+  if (!BTN_THEMES[theme]) return;
+  await _db.ref('admin/tempTheme').set({ theme, end: Date.now() + dur * 1000, onlineOnly, lock, ts: Date.now() });
+  showToast('🎛 Theme "' + theme + '" ' + (onlineOnly ? 'for online players' : 'for all') + (lock ? ' (locked)' : ''));
+}
+async function adminRevokeTempTheme() {
+  if (!_isAdminUser()) return;
+  await _db.ref('admin/tempTheme').set({ theme: '__revoke__', end: Date.now() - 1, ts: Date.now() });
+  showToast('✂️ Temp theme revoked for all');
 }
 
 /* ---- GLOBAL: Temp Skin for All ---- */
@@ -21522,7 +21616,30 @@ function _startAdminListener() {
     if (d.santaDone === v.ts) return;
     if (v.onlineOnly && !_wasOnline(v.ts)) return;
     d.santaDone = v.ts; save();
+    if (document.getElementById('maintenanceScreen')) { window._santaDeferred = v; return; }   // no Santa over a maintenance break — he comes after it
     _santaPlay(v);
+  });
+
+  _db.ref('admin/tempTheme').on('value', snap => {
+    const v = snap.val();
+    if (!v || !v.ts) return;
+    if (v.theme === '__revoke__') {
+      d.tempThemeSeen = v.ts;
+      if (d.tempTheme) {
+        d.tempTheme = null; save();
+        _applyBtnTheme(_effectiveBtnTheme()); _btnThemeHighlight();
+        showToast('🎛 Admin theme removed');
+      }
+      return;
+    }
+    if (d.tempThemeSeen === v.ts) return;           // already handled (reload / re-fire)
+    if (!BTN_THEMES[v.theme] || !(v.end > Date.now())) return;
+    if (v.onlineOnly && !_wasOnline(v.ts)) return;
+    d.tempThemeSeen = v.ts;
+    d.tempTheme = { theme: v.theme, end: v.end, lock: !!v.lock, ts: v.ts };
+    save();
+    _applyBtnTheme(v.theme); _btnThemeHighlight();
+    showToast('🎛 Admin changed the button theme' + (v.lock ? ' (locked)' : ''));
   });
 
   _db.ref('admin/giveOpening').on('value', snap => {
@@ -21926,6 +22043,7 @@ function _adminShowMaintenance(v) {
 
 function _adminHideMaintenance() {
   clearInterval(_maintTimerInterval);
+  if (window._santaDeferred) { const _sv = window._santaDeferred; window._santaDeferred = null; setTimeout(() => { if (!document.getElementById('maintenanceScreen')) _santaPlay(_sv); }, 1500); }
   const m = document.getElementById('maintenanceScreen');
   if (m) m.remove();
 }
@@ -26183,15 +26301,25 @@ function _pzCollapse() {
       }
       if (!bar) {
         bar = document.createElement('div'); bar.className = 'pzFold';
-        bar.style.cssText = 'text-align:center;padding:6px;margin-top:4px;color:#69f0ae;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;';
+        bar.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 10px;margin-top:6px;border-radius:12px;background:rgba(105,240,174,.07);border:1px solid rgba(105,240,174,.22);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
         bar.onclick = () => { _pzOpen[k] = !_pzOpen[k]; _pzCollapse(); };
         card.appendChild(bar);
       }
       const open = !!_pzOpen[k];
       if (cont) cont.style.display = open ? '' : 'none';
       subs.forEach(e => e.style.display = open ? '' : 'none');
-      const txt = '✅ ' + (open ? '▲' : '▼');
-      if (bar.textContent !== txt) bar.textContent = txt;
+      const st = open ? '1' : '0';
+      if (bar.dataset.st !== st) {
+        bar.dataset.st = st;
+        bar.innerHTML =
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+            '<circle cx="12" cy="12" r="9.5" stroke="#69f0ae" stroke-width="1.8" opacity=".55"/>' +
+            '<path d="M7.6 12.6l3 3 5.8-6.6" stroke="#69f0ae" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="opacity:.7;transition:transform .2s;transform:rotate(' + (open ? 180 : 0) + 'deg);">' +
+            '<path d="M6 9l6 6 6-6" stroke="#69f0ae" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>';
+      }
     });
   } catch (e) {}
 }
@@ -27852,77 +27980,86 @@ setTimeout(() => {
   if (window._firebaseReady) pushMyLeaderboardData();
 }, 500);
 
+// ===== BUTTON THEMES (default / stone / xmas / chess) + admin temporary theme =====
+const BTN_THEMES = {
+  default: { layout: 'grid', imgs: { skins: 'm.png',  mining: 'k.png',  tech: 't.png',  capsule: 'puz.png' } },
+  stone:   { layout: 'row',  imgs: { skins: '1.png',  tech: '2.png',    mining: '3.png', capsule: '4.png' } },
+  xmas:    { layout: 'grid', bare: true, imgs: { skins: 'cskins.png', mining: 'cmining.png', tech: 'ctech.png', capsule: 'ccapsule.png' } },
+  chess:   { layout: 'row',  imgs: { skins: 'chskins.png', tech: 'chtech.png', mining: 'chmining.png', capsule: 'chcapsule.png' } }
+};
+const _BTN_THEME_IDS = { default: 'btnThemeDefault', stone: 'btnThemeStone', xmas: 'btnThemeXmas', chess: 'btnThemeChess' };
+function _tempThemeActive() { const t = d && d.tempTheme; return !!(t && BTN_THEMES[t.theme] && t.end > Date.now()); }
+function _effectiveBtnTheme() {
+  if (_tempThemeActive()) return d.tempTheme.theme;
+  const th = d.settings && d.settings.btnTheme;
+  return BTN_THEMES[th] ? th : 'default';
+}
+function _btnThemeHighlight() {
+  const th = _effectiveBtnTheme();
+  Object.keys(_BTN_THEME_IDS).forEach(k => {
+    const el = document.getElementById(_BTN_THEME_IDS[k]);
+    if (el) el.style.border = th === k ? '2px solid #00e676' : '2px solid #333';
+  });
+  const note = document.getElementById('btnThemeLockNote');
+  if (note) {
+    if (_tempThemeActive()) {
+      const m = Math.max(1, Math.ceil((d.tempTheme.end - Date.now()) / 60000));
+      note.style.display = 'block';
+      note.textContent = (d.tempTheme.lock ? '🔒 ' : '🎛 ') + 'Admin theme · ' + (m >= 1440 ? Math.round(m / 1440) + 'd' : m >= 60 ? Math.round(m / 60) + 'h' : m + 'min') + ' left' + (d.tempTheme.lock ? ' · locked' : '');
+    } else note.style.display = 'none';
+  }
+}
 function setBtnTheme(theme) {
+  if (!BTN_THEMES[theme]) return;
+  if (_tempThemeActive() && d.tempTheme.lock) { showToast('🔒 The admin has set the theme for now — it can\'t be changed'); return; }
+  if (_tempThemeActive()) d.tempTheme = null;   // the player's own pick wins over an unlocked admin theme
   if (!d.settings) d.settings = {};
   d.settings.btnTheme = theme;
   save();
   _applyBtnTheme(theme);
-  // Обновить выделение кнопок выбора
-  const def = document.getElementById('btnThemeDefault');
-  const sto = document.getElementById('btnThemeStone');
-  if (def) def.style.border = theme === 'default' ? '2px solid #00e676' : '2px solid #333';
-  if (sto) sto.style.border = theme === 'stone' ? '2px solid #00e676' : '2px solid #333';
+  _btnThemeHighlight();
 }
-
+function _btnBarHtml(theme) {
+  const T = BTN_THEMES[theme] || BTN_THEMES.default;
+  const defs = {
+    skins:   { scr: 'skins',        alt: 'Skins',   badge: 'badge-main' },
+    mining:  { scr: 'offlineShop',  alt: 'Mining',  badge: null },
+    tech:    { scr: 'tech',         alt: 'Tech',    badge: 'badge-tech' },
+    capsule: { scr: 'capsuleScreen', alt: 'Capsule', badge: 'badge-capsule' }
+  };
+  const row = T.layout === 'row';
+  const btn = k => {
+    const o = defs[k];
+    return '<div class="long-btn' + (T.bare ? ' btn-bare' : '') + '" onclick="openScreen(\'' + o.scr + '\')" style="position:relative;' + (row ? 'flex:1;aspect-ratio:1/1;max-width:80px;' : '') + '">' +
+      '<img src="' + T.imgs[k] + '" alt="' + o.alt + '"' + (row ? ' style="width:100%;height:100%;object-fit:cover;border-radius:14px;"' : T.bare ? ' style="width:100%;height:auto;display:block;"' : '') + '>' +
+      (o.badge ? '<div id="' + o.badge + '" class="notif-badge" style="display:none;"></div>' : '') + '</div>';
+  };
+  const tail = '<div class="settings-row" style="gap:10px;">' +
+    '<div class="settings-btn" onclick="openScreen(\'countries\')"><span style="font-size:26px;line-height:1;">🌍</span></div>' +
+    '<div class="settings-btn" onclick="openScreen(\'settings\')"><img src="settings.png" alt="Settings"></div></div>';
+  if (row) {
+    return '<div style="display:flex;gap:10px;justify-content:center;align-items:center;width:100%;padding:0 4px;box-sizing:border-box;">' +
+      ['skins', 'tech', 'mining', 'capsule'].map(btn).join('') + '</div>' + tail;
+  }
+  return '<div class="button-row">' + btn('skins') + btn('mining') + '</div><div class="button-row">' + btn('tech') + btn('capsule') + '</div>' + tail;
+}
 function _applyBtnTheme(theme) {
   const bar = document.querySelector('.bottom-bar');
   if (!bar) return;
-  if (theme === 'stone') {
-    bar.innerHTML = `
-      <div style="display:flex;gap:10px;justify-content:center;align-items:center;width:100%;padding:0 4px;box-sizing:border-box;">
-        <div class="long-btn" onclick="openScreen('skins')" style="position:relative;flex:1;aspect-ratio:1/1;max-width:80px;">
-          <img src="1.png" alt="Skins" style="width:100%;height:100%;object-fit:cover;border-radius:14px;">
-          <div id="badge-main" class="notif-badge" style="display:none;"></div>
-        </div>
-        <div class="long-btn" onclick="openScreen('tech')" style="position:relative;flex:1;aspect-ratio:1/1;max-width:80px;">
-          <img src="2.png" alt="Tech" style="width:100%;height:100%;object-fit:cover;border-radius:14px;">
-          <div id="badge-tech" class="notif-badge" style="display:none;"></div>
-        </div>
-        <div class="long-btn" onclick="openScreen('offlineShop')" style="flex:1;aspect-ratio:1/1;max-width:80px;">
-          <img src="3.png" alt="Mining" style="width:100%;height:100%;object-fit:cover;border-radius:14px;">
-          <div id="badge-tech" class="notif-badge" style="display:none;"></div>
-        </div>
-        <div class="long-btn" onclick="openScreen('capsuleScreen')" style="position:relative;flex:1;aspect-ratio:1/1;max-width:80px;">
-          <img src="4.png" alt="Capsule" style="width:100%;height:100%;object-fit:cover;border-radius:14px;">
-          <div id="badge-capsule" class="notif-badge" style="display:none;"></div>
-        </div>
-      </div>
-      <div class="settings-row" style="gap:10px;">
-        <div class="settings-btn" onclick="openScreen('countries')"><span style="font-size:26px;line-height:1;">🌍</span></div>
-        <div class="settings-btn" onclick="openScreen('settings')">
-          <img src="settings.png" alt="Settings">
-        </div>
-      </div>`;
-  } else {
-    bar.innerHTML = `
-      <div class="button-row">
-        <div class="long-btn" onclick="openScreen('skins')" style="position:relative;">
-          <img src="m.png" alt="Skins">
-          <div id="badge-main" class="notif-badge" style="display:none;"></div>
-        </div>
-        <div class="long-btn" onclick="openScreen('offlineShop')">
-          <img src="k.png" alt="Mining">
-        </div>
-      </div>
-      <div class="button-row">
-        <div class="long-btn" onclick="openScreen('tech')" style="position:relative;">
-          <img src="t.png" alt="Tech">
-          <div id="badge-tech" class="notif-badge" style="display:none;"></div>
-        </div>
-        <div class="long-btn" onclick="openScreen('capsuleScreen')" style="position:relative;">
-          <img src="puz.png" alt="Capsule">
-          <div id="badge-capsule" class="notif-badge" style="display:none;"></div>
-        </div>
-      </div>
-      <div class="settings-row" style="gap:10px;">
-        <div class="settings-btn" onclick="openScreen('countries')"><span style="font-size:26px;line-height:1;">🌍</span></div>
-        <div class="settings-btn" onclick="openScreen('settings')">
-          <img src="settings.png" alt="Settings">
-        </div>
-      </div>`;
-  }
+  if (!BTN_THEMES[theme] || _tempThemeActive()) theme = _effectiveBtnTheme();
+  if (bar.dataset.btnTheme !== theme) { bar.innerHTML = _btnBarHtml(theme); bar.dataset.btnTheme = theme; }
   updateNotificationBadges();
 }
+function _btnThemeExpiryTick() {
+  try {
+    if (d && d.tempTheme && d.tempTheme.end <= Date.now()) {
+      d.tempTheme = null; save();
+      _applyBtnTheme(_effectiveBtnTheme()); _btnThemeHighlight();
+      showToast('🎛 Admin theme ended');
+    }
+  } catch (e) {}
+}
+setInterval(_btnThemeExpiryTick, 5000);
 
 function toggleNotificationSetting(enabled) {
   if (!d.settings) d.settings = {};
@@ -34842,7 +34979,8 @@ document.addEventListener('DOMContentLoaded', function () {
 .ap-tabs { display:flex; gap:8px; margin-bottom:16px; }
 .ap-tab { flex:1; padding:10px; border-radius:12px; border:1.5px solid #283593;
   background:#10102a; color:#9fa8da; font-weight:700; font-size:14px; cursor:pointer;
-  text-align:center; transition:.15s; }
+  text-align:center; transition:.15s; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+.ap-tab-ico { font-size:18px; line-height:1; }
 .ap-tab-active { background:linear-gradient(135deg,#1a237e,#283593); color:#e8eaf6;
   border-color:#5c6bc0; box-shadow:0 0 12px rgba(92,107,192,.4); }
 .ap-card { background:#10102a; border:1px solid #1e2a5a; border-radius:14px;
@@ -34882,10 +35020,10 @@ document.addEventListener('DOMContentLoaded', function () {
     color:#a5d6a7;line-height:1.7;"></div>
 
   <div class="ap-tabs" style="flex-wrap:wrap;gap:6px;">
-    <div id="adminTabGlobal"  class="ap-tab ap-tab-active" onclick="adminTab('global')">🌐 Global</div>
-    <div id="adminTabEffects" class="ap-tab" onclick="adminTab('effects')">✨ Effects</div>
-    <div id="adminTabMod"     class="ap-tab" onclick="adminTab('mod')">🔨 Mod</div>
-    <div id="adminTabOther"   class="ap-tab" onclick="adminTab('other')">⚙️ Other</div>
+    <div id="adminTabGlobal"  class="ap-tab ap-tab-active" onclick="adminTab('global')"><span class="ap-tab-ico">🌐</span><span>Global</span></div>
+    <div id="adminTabEffects" class="ap-tab" onclick="adminTab('effects')"><span class="ap-tab-ico">✨</span><span>Effects</span></div>
+    <div id="adminTabMod"     class="ap-tab" onclick="adminTab('mod')"><span class="ap-tab-ico">🔨</span><span>Mod</span></div>
+    <div id="adminTabOther"   class="ap-tab" onclick="adminTab('other')"><span class="ap-tab-ico">⚙️</span><span>Other</span></div>
   </div>
 
   <!-- ===== GLOBAL ===== -->
@@ -35489,6 +35627,43 @@ document.addEventListener('DOMContentLoaded', function () {
       </div>
       <div class="ap-row">
         <button class="ap-btn ap-btn-purple" style="flex:1;" onclick="adminGiveFoodAll()">🍖 Give to All</button>
+      </div>
+    </div>
+
+  <!-- Button theme for all -->
+    <div class="ap-card">
+      <h3>🎛 Button Theme for All</h3>
+      <p style="color:#9fa8da;font-size:11px;margin:0 0 8px;">Sets the main-menu button style for a while. Players' own choice comes back when it ends or is revoked.</p>
+      <select id="apThemeId" class="ap-select" style="width:100%;margin-bottom:8px;">
+        <option value="default">Default</option>
+        <option value="stone">Stone</option>
+        <option value="xmas">Christmas</option>
+        <option value="chess">Chess</option>
+      </select>
+      <select id="apThemeDur" class="ap-select" style="width:100%;margin-bottom:8px;">
+        <option value="60">1 minute</option>
+        <option value="300">5 minutes</option>
+        <option value="600">10 minutes</option>
+        <option value="1800">30 minutes</option>
+        <option value="3600" selected>1 hour</option>
+        <option value="86400">1 day</option>
+        <option value="604800">1 week</option>
+      </select>
+      <div class="ap-row">
+        <label style="color:#9fa8da;font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="apThemeOnline" style="width:16px;height:16px;" checked>
+          Online players only
+        </label>
+      </div>
+      <div class="ap-row">
+        <label style="color:#9fa8da;font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="apThemeLock" style="width:16px;height:16px;">
+          Players can't change the theme
+        </label>
+      </div>
+      <div class="ap-row" style="gap:8px;">
+        <button class="ap-btn ap-btn-purple" style="flex:1;" onclick="adminSetTempTheme()">🎛 Apply to All</button>
+        <button class="ap-btn ap-btn-red ap-btn-sm" onclick="adminRevokeTempTheme()">✂️ Revoke</button>
       </div>
     </div>
 

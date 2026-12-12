@@ -4278,7 +4278,6 @@ window.addEventListener('message', (event) => {
     <div id="shopItems" class="shop-items" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px;">
       <!-- Элементы магазина будут вставлены здесь -->
     </div>
-    <button id="expandShopBtn" onclick="expandShop()" style="position: absolute; bottom: 10px; right: 10px; width: 40px; height: 40px; background: #333; border: none; border-radius: 50%; color: white; font-size: 20px; cursor: pointer;">+</button>
   </div>
 
 <!-- Key Box (hidden — triggered externally, e.g. promo code or event) -->
@@ -4705,10 +4704,6 @@ window.addEventListener('message', (event) => {
   <button id="bg-btn-classic" style="background:#333; opacity:0.6; color:#fff;">Locked</button>
 </div>
 
-      <div class="settings-section" style="text-align:center;">
-  <div class="card-title" style="color:#80deea;" data-lang-key="bg_winter_section">❄️ Winter Holidays</div>
-</div>
-
       <div class="settings-section">
   <div class="bg-preview" style="background-image: url('winter.png'); background-size:cover;"></div>
   <div class="card-title" data-lang-key="bg_winter_title">Winter Holiday</div>
@@ -5045,6 +5040,24 @@ window.addEventListener('message', (event) => {
     <button id="skin-eggi" onclick="applySkin('eggi')">Select</button>
   </div>
 
+  <div class="card" id="skinCardXmasKspt" style="display:none">
+    <img id="skin-img-christmaskspt" src="kspt_christmas.png" class="card-img">
+    <div class="card-title">Christmas KSPT 🎄</div>
+    <div class="card-sub">Secret skin · 5 KSPT/h</div>
+    <button id="skin-christmaskspt" onclick="applySkin('christmaskspt')">Select</button>
+  </div>
+  <div class="card" id="skinCardSnowCoin" style="display:none">
+    <img id="skin-img-snowcoin" src="snowman_coin.png" class="card-img">
+    <div class="card-title">Snowman Coin ⛄</div>
+    <div class="card-sub">Secret skin · 40 KSPT/h</div>
+    <button id="skin-snowcoin" onclick="applySkin('snowcoin')">Select</button>
+  </div>
+  <div class="card" id="skinCardSanta" style="display:none">
+    <img id="skin-img-santa" src="santa.png" class="card-img">
+    <div class="card-title">Santa Claus 🎅</div>
+    <div class="card-sub">Secret skin · 25 KSPT/h</div>
+    <button id="skin-santa" onclick="applySkin('santa')">Select</button>
+  </div>
   <div class="card" id="skinCardViking" style="display:none">
     <img id="skin-img-viking" src="vikikng.png" class="card-img">
     <div class="card-title">Vikings ⚔️</div>
@@ -5962,6 +5975,9 @@ const translations = {
     'easter_egg_box': 'Easter Egg',
     'skin_eggi_name': 'Easter Egg',
     'skin_viking_name': 'Vikings',
+    'skin_christmaskspt_name': 'Christmas KSPT',
+    'skin_snowcoin_name': 'Snowman Coin',
+    'skin_santa_name': 'Santa Claus',
     'skin_wheel_name': 'Wheel',
     'skin_target_name': 'Target',
     'skin_bird_name': 'Bird from Flappy',
@@ -6452,6 +6468,9 @@ const translations = {
     'east_admin_stopped': 'Пасхальный ивент остановлен.',
     'skin_eggi_name': 'Пасхальное яйцо',
     'skin_viking_name': 'Викинги',
+    'skin_christmaskspt_name': 'Christmas KSPT',
+    'skin_snowcoin_name': 'Монета Снеговик',
+    'skin_santa_name': 'Санта Клаус',
     'skin_wheel_name': 'Колесо',
     'skin_target_name': 'Мишень',
     'skin_bird_name': 'Птица из Flappy',
@@ -7517,6 +7536,9 @@ es: {
     'easter_egg_box': 'Huevo de Pascua',
     'skin_eggi_name': 'Huevo de Pascua',
     'skin_viking_name': 'Vikingos',
+    'skin_christmaskspt_name': 'Christmas KSPT',
+    'skin_snowcoin_name': 'Moneda Muñeco de Nieve',
+    'skin_santa_name': 'Papá Noel',
     'skin_wheel_name': 'Rueda',
     'skin_target_name': 'Objetivo',
     'skin_bird_name': 'Pájaro de Flappy',
@@ -8269,6 +8291,9 @@ es: {
     'easter_egg_box': '复活节彩蛋',
     'skin_eggi_name': '复活节彩蛋',
     'skin_viking_name': '维京人',
+    'skin_christmaskspt_name': 'Christmas KSPT',
+    'skin_snowcoin_name': '雪人硬币',
+    'skin_santa_name': '圣诞老人',
     'skin_wheel_name': '轮盘',
     'skin_target_name': '靶心',
     'skin_bird_name': '飞扬的鸟',
@@ -9259,9 +9284,11 @@ function _openDiamondCapsule() {
       d.tokens += val;
       rewardText = `+${formatNumber(val)} KSPT (${reward.hours}h)`;
       break;
-    case 'puzzle':
-      giveRandomPuzzlePiece();
+    case 'puzzle': {
+      const _pi = _pzGiveInfo();
+      if (_pi) { rewardText = _pi.text; rewardImg = _pi.img; }
       break;
+    }
     case 'key':
       if (!d.keys) d.keys = {};
       if (reward.color === 'diamond') {
@@ -9417,9 +9444,11 @@ function _openMiliBox() {
       d.ekLifetime = (d.ekLifetime || 0) + reward.value;
       rewardText = `+${reward.value} EK!`;
       break;
-    case 'puzzle':
-      giveRandomPuzzlePiece();
+    case 'puzzle': {
+      const _pi = _pzGiveInfo();
+      if (_pi) { rewardText = _pi.text; rewardImg = _pi.img; }
       break;
+    }
     case 'key':
       if (!d.keys) d.keys = {};
       d.keys[reward.color] = (d.keys[reward.color] || 0) + 1;
@@ -9578,8 +9607,7 @@ async function _openXmasGift() {
     case 'xp':
       if (typeof grantPassXP === 'function') grantPassXP(r.value);
       text = `+${r.value} Pass XP!`; break;
-    case 'puzzle':
-      giveRandomPuzzlePiece(); text = t('xg_puzzle'); break;
+    case 'puzzle': { const _pi = _pzGiveInfo(); text = _pi ? _pi.text : t('xg_puzzle'); if (_pi) img = _pi.img; break; }
     case 'unit': {
       const ok = await _xmasGiveUnits(r.u, r.n);
       const ic = (typeof CN_UNITS !== 'undefined' && CN_UNITS[r.u]) ? CN_UNITS[r.u] : { ic: '⚔️', ru: '', en: '' };
@@ -9614,8 +9642,9 @@ setTimeout(() => { try { if (d && d.xmasGift && d.xmasGift.obtained) startXmasGi
 // ===== SNOWMAN BOX + SNOW EVENT =====
 const snowmanRewards = [
   { type: 'kspt_hours', hours: 6, chance: 8, img: 'kspt.png' },
-  { type: 'puzzle',                chance: 17, img: 'puz.png' },
-  { type: 'glitch',                chance: 12, img: 'glitchbox.png' },
+  { type: 'puzzle',                chance: 15, img: 'puz.png' },
+  { type: 'glitch',                chance: 10, img: 'glitchbox.png' },
+  { type: 'skin', id: 'snowcoin',   chance: 4,  img: 'snowman_coin.png' },
   { type: 'key', color: 'yellow',  chance: 8,  img: 'yellow.png' },
   { type: 'key', color: 'red',     chance: 7,  img: 'red.png' },
   { type: 'key', color: 'green',   chance: 6,  img: 'green.png' },
@@ -9703,7 +9732,7 @@ function _openSnowman() {
     case 'kspt_hours': {
       const val = Math.floor(getHourlyRate() * r.hours / 100) * 100;
       d.tokens += val; text = `+${formatNumber(val)} KSPT (${r.hours}h)`; break; }
-    case 'puzzle': giveRandomPuzzlePiece(); text = t('xg_puzzle'); break;
+    case 'puzzle': { const _pi = _pzGiveInfo(); text = _pi ? _pi.text : t('xg_puzzle'); if (_pi) img = _pi.img; break; }
     case 'glitch':
       if ((d.glitchFragments || []).length && d.glitchFragments.every(Boolean)) dup();
       else { _giveGlitchFragment(); text = '🌀 Glitch Fragment!'; }
@@ -9728,6 +9757,13 @@ function _openSnowman() {
         d.unlockedEmotes.push(r.id);
         if (!d.tapEmote) d.tapEmote = { enabled: false, emote: r.id };
         d.tapEmote.emote = r.id; text = t('sn_emote');
+      } else dup();
+      break;
+    case 'skin':
+      if (!d.skins) d.skins = {};
+      if (!d.skins[r.id] && !(d.secretSkins && d.secretSkins[r.id])) {
+        d.skins[r.id] = 1; text = '⛄ ' + t('skin_snowcoin_name') + '!';
+        if (typeof updateSkinButtons === 'function') updateSkinButtons();
       } else dup();
       break;
     case 'cnColor':
@@ -9809,6 +9845,277 @@ async function adminGiveSnowmanNow() {
   showToast('⛄ Snowman sent');
 }
 // ===== /SNOWMAN =====
+
+
+// ===== SANTA'S GIFTS (admin bag → Santa walks in, shows gifts, leaves, player receives them) =====
+const _SANTA_KEYS = ['yellow', 'red', 'green', 'blue', 'black', 'diamond'];
+const _SANTA_BOXES = {
+  noobBox: ['Noob Box', 'noob.png', 1], capsule: ['Capsule', 'capsule.png', 1], goldCapsule: ['Gold Capsule', 'cagold.png', 1],
+  glitchBox: ['Glitch Box', 'glitchbox.png', 1], keyBox: ['Key Box', 'keybox.png', 1], bombBox: ['Bomb Box', 'bomb.png', 1],
+  miliBox: ['Cuteness Box', 'mili.png', 1], xmasGift: ['Christmas Gift', 'christmas_gift.png', 99], snowman: ['Snowman', 'snowman.png', 99],
+  chessBox: ['Chess Pawn', 'chess_box.png', 99],
+  safeNoob: ['Noob Safe', 'snoob.png', 1], safeIron: ['Iron Safe', 'sdef.png', 1], safeElite: ['Elite Safe', 'selit.png', 1]
+};
+const _SANTA_GIFTS = { letter: '💌 Letter (message)', kspt: '🎁 Gift: +1h KSPT', noobBox: '🎁 Gift: Noob Box', bombBox: '🎁 Gift: Bomb Box', tickets: '🎁 Gift: 3 tickets' };
+const _SANTA_KEY_IMG = { yellow: 'yellow.png', red: 'red.png', green: 'green.png', blue: 'blue.png', black: 'black.png', diamond: 'dkey.png' };
+let _santaBag = [];
+let _santaPlaying = false;
+
+function _santaSkinImg(id) {
+  const el = document.getElementById('skin-img-' + id);
+  if (el && el.getAttribute('src') && el.getAttribute('src').indexOf('data:') !== 0) return el.getAttribute('src');
+  const known = { christmaskspt: 'kspt_christmas.png', snowcoin: 'snowman_coin.png', santa: 'santa.png', viking: 'vikikng.png' };
+  return known[id] || (id + '.png');
+}
+// описание предмета мешка: {label, img, count}
+function _santaDescribe(it) {
+  const c = Math.max(1, it.count || 1);
+  if (it.type === 'skin') return { label: it.id, img: _santaSkinImg(it.id), count: 1 };
+  if (it.type === 'kspt') { const amt = Math.floor(getHourlyRate() * (Number(it.id) || 1) * c / 100) * 100; return { label: '+' + formatNumber(amt) + ' KSPT', img: 'kspt.png', count: 1, amt }; }
+  if (it.type === 'ek') return { label: '+' + c + ' EK', img: 'ek.png', count: 1 };
+  if (it.type === 'gift') return { label: it.id === 'letter' ? '💌 Gift + note' : ('Gift: ' + it.id), img: 'gifi.png', count: c, note: it.text || '' };
+  if (it.type === 'key') return { label: '+' + c + ' ' + it.id + ' key', img: _SANTA_KEY_IMG[it.id] || 'yellow.png', count: 1 };
+  if (it.type === 'box') { const b = _SANTA_BOXES[it.id]; return { label: b ? b[0] : it.id, img: b ? b[1] : 'kspt.png', count: c }; }
+  return { label: it.id, img: 'kspt.png', count: c };
+}
+function _santaGrant(it) {
+  if (!d) return;
+  const c = Math.max(1, it.count || 1);
+  if (it.type === 'skin') {
+    if (!d.skins) d.skins = {};
+    let _txt = '🎨 ' + it.id;
+    if (!d.skins[it.id] && !(d.secretSkins && d.secretSkins[it.id])) d.skins[it.id] = 1;
+    else { const b = Math.floor(getHourlyRate() * 3); d.tokens += b; _txt = '🎨 ' + it.id + ' (duplicate) +' + formatNumber(b) + ' KSPT'; }
+    if (typeof updateSkinButtons === 'function') updateSkinButtons();
+    return _txt;
+  } else if (it.type === 'kspt') {
+    const amt = Math.floor(getHourlyRate() * (Number(it.id) || 1) * c / 100) * 100;
+    d.tokens += amt;
+    return '+' + formatNumber(amt) + ' KSPT (' + ((Number(it.id) || 1) * c) + 'h)';
+  } else if (it.type === 'ek') {
+    d.ek = (d.ek || 0) + c; d.ekLifetime = (d.ekLifetime || 0) + c;
+    return '+' + c + ' EK';
+  } else if (it.type === 'key') {
+    if (!d.keys) d.keys = {};
+    d.keys[it.id] = (d.keys[it.id] || 0) + c;
+    return '+' + c + ' ' + it.id + ' key';
+  } else if (it.type === 'gift') {
+    if (!d.santaBoxQueue) d.santaBoxQueue = [];
+    _santaMirror = d.santaBoxQueue;
+    d.santaBoxQueue.push({ id: 'giftBox_' + it.id, left: c, opts: { letterText: it.text || '', letterEmoji: it.emoji || '🎅' } });
+    setTimeout(_santaPump, 1500);
+  } else if (it.type === 'box') {
+    const b = _SANTA_BOXES[it.id];
+    if (b && b[2] === 99) _santaOpenBox(it.id, c);         // ящики со счётчиком pending — одним махом
+    else {                                                 // остальные открываются по одному, по очереди
+      if (!d.santaBoxQueue) d.santaBoxQueue = [];
+    _santaMirror = d.santaBoxQueue;
+      d.santaBoxQueue.push({ id: it.id, left: c });
+      setTimeout(_santaPump, 1500);
+    }
+  }
+}
+function _santaResetStuck() {
+  try {
+    if (Array.from(document.querySelectorAll('.capsule-modal.active')).some(_santaVis)) return;
+    try { noobBoxOpening = false; } catch (e) {}
+    try { xmasGiftOpening = false; } catch (e) {}
+    try { miliBoxOpening = false; } catch (e) {}
+    try { goldCapsuleOpening = false; } catch (e) {}
+    try { capsuleOpening = false; } catch (e) {}
+    try { diamondCapsuleOpening = false; } catch (e) {}
+    try { keyBoxOpening = false; } catch (e) {}
+    try { snowmanOpening = false; } catch (e) {}
+    try { chessBoxOpening = false; } catch (e) {}
+  } catch (e) {}
+}
+function _santaOpenBox(id, n, opts) {
+  _santaResetStuck();
+  const oO = window._adminShowOverlay, oT = window.showToast;
+  window._adminShowOverlay = function () {}; window.showToast = function () {};
+  try { for (let i = 0; i < n; i++) _adminApplyOpening(id, Object.assign({ src: '🎅 Santa' }, opts || {})); } catch (e) { console.warn(e); }
+  window._adminShowOverlay = oO; window.showToast = oT;
+}
+function _santaVis(e) {
+  if (!e) return false;
+  const cs = getComputedStyle(e);
+  if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+  const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0;
+}
+function _santaBusy(nextId, ignorePlaying) {
+  try {
+    if (Array.from(document.querySelectorAll('.capsule-modal.active')).some(_santaVis)) return true;
+    const sm = document.getElementById('safeOpenModal'); if (sm && sm.style.display === 'flex') return true;
+    const lm = document.getElementById('giftLetterModal'); if (lm && lm.style.display === 'flex') return true;
+    if (d && d.giftBox && d.giftBox.obtained && String(nextId || '').indexOf('giftBox_') === 0) return true;
+    const rp = document.getElementById('rewardPopup'); if (rp && rp.style.display === 'block' && _santaVis(rp)) return true;
+    if (_santaPlaying && !ignorePlaying) return true;
+  } catch (e) {}
+  return false;
+}
+function _santaWaitIdle(id, cb) {
+  const t0 = Date.now();
+  const tick = () => { if (!_santaBusy(id, true) || Date.now() - t0 > 90000) cb(); else setTimeout(tick, 600); };
+  tick();
+}
+let _santaPumpTimer = null, _santaMirror = [];
+function _santaPump() {
+  clearTimeout(_santaPumpTimer);
+  if (d && (!d.santaBoxQueue || !d.santaBoxQueue.length) && _santaMirror.length) d.santaBoxQueue = _santaMirror;
+  const q = d && d.santaBoxQueue; if (!q || !q.length) return;
+  if (_santaBusy(q[0].id)) { _santaPumpTimer = setTimeout(_santaPump, 1500); return; }
+  const cur = q[0];
+  _santaOpenBox(cur.id, 1, cur.opts);
+  cur.left--; if (cur.left <= 0) q.shift();
+  try { save(); } catch (e) {}
+  if (q.length) _santaPumpTimer = setTimeout(_santaPump, 3500);
+}
+setTimeout(() => { try { if (d && d.santaBoxQueue && d.santaBoxQueue.length) _santaPump(); } catch (e) {} }, 7000);
+function _santaChip(text, img) {
+  let el = document.getElementById('_santaChip');
+  if (!el) {
+    el = document.createElement('div'); el.id = '_santaChip';
+    el.style.cssText = 'position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:100005;display:none;align-items:center;gap:10px;padding:14px 24px;border-radius:18px;background:rgba(20,10,10,.94);border:3px solid #ff5252;color:#fff;font-weight:800;font-size:22px;box-shadow:0 0 24px rgba(255,82,82,.5);pointer-events:none;';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = '<img src="' + img + '" style="width:72px;height:72px;object-fit:contain;" onerror="this.style.display=\'none\'"><span>' + text + '</span>';
+  el.style.display = 'flex';
+}
+function _santaPlay(v) {
+  if (_santaPlaying || !v || !v.bag || !v.bag.length) return;
+  _santaPlaying = true;
+  const items = v.bag.slice(0, 40);
+  const W = window.innerWidth;
+  const layer = document.createElement('div');
+  layer.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:100004;pointer-events:none;overflow:hidden;';
+  const sz = Math.min(480, Math.round(W * 0.92));
+  const sant = document.createElement('img');
+  sant.src = 'santa_go.png';
+  sant.style.cssText = 'position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);left:0;width:' + sz + 'px;height:auto;transform:translateX(' + W + 'px);transition:transform 3.6s linear;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));';
+  const bubble = document.createElement('div');
+  bubble.style.cssText = 'position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px + ' + Math.round(sz * 0.8) + 'px);transform:translateX(-50%) scale(.6);opacity:0;transition:all .45s;background:rgba(20,10,10,.95);border:3px solid #ff5252;border-radius:22px;padding:16px 16px;max-width:94vw;max-height:48vh;overflow:hidden;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;box-shadow:0 0 34px rgba(255,82,82,.55);';
+  items.forEach(it => {
+    const ds = _santaDescribe(it);
+    const c = document.createElement('div');
+    c.style.cssText = 'display:flex;flex-direction:column;align-items:center;min-width:78px;max-width:110px;font-size:17px;color:#fff;font-weight:700;text-align:center;';
+    c.innerHTML = '<img src="' + ds.img + '" style="width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));" onerror="this.style.opacity=.3"><span>' + (ds.count > 1 ? '×' + ds.count : '') + '</span><span style="font-size:13px;color:#ffcdd2;font-weight:400;">' + ds.label + '</span>' ;
+    bubble.appendChild(c);
+  });
+  layer.appendChild(sant); layer.appendChild(bubble);
+  document.body.appendChild(layer);
+  const center = Math.round((W - sz) / 2);
+  // 1) идёт справа налево до центра
+  requestAnimationFrame(() => requestAnimationFrame(() => { sant.style.transform = 'translateX(' + center + 'px)'; }));
+  setTimeout(() => {
+    // 2) разворачивается и показывает подарки
+    sant.src = 'santa_go1.png';
+    bubble.style.opacity = '1'; bubble.style.transform = 'translateX(-50%) scale(1)';
+    const hold = Math.min(9000, 3500 + items.length * 800);
+    setTimeout(() => {
+      // 3) обратно в профиль и уходит влево за кадр
+      bubble.style.opacity = '0'; bubble.style.transform = 'translateX(-50%) scale(.6)';
+      sant.src = 'santa_go.png';
+      sant.style.transition = 'transform 3.6s linear';
+      sant.style.transform = 'translateX(' + (-sz - 30) + 'px)';
+      setTimeout(() => {
+        layer.remove();
+        // 4) игрок получает подарки по очереди
+        let i = 0;
+        const next = () => {
+          if (i >= items.length) {
+            const ch = document.getElementById('_santaChip'); if (ch) ch.style.display = 'none';
+            try { save(); ui(); } catch (e) {}
+            _santaPlaying = false;
+            if (d.santaBoxQueue && d.santaBoxQueue.length) setTimeout(_santaPump, 600);
+            return;
+          }
+          const it = items[i++];
+          if (it.type === 'gift' || (it.type === 'box' && (_SANTA_BOXES[it.id] || [])[2] !== 99)) {
+            const dsx = _santaDescribe(it);
+            _santaChip('🎅 ' + (dsx.count > 1 ? '×' + dsx.count + ' ' : '') + dsx.label, dsx.img);
+            const bid = it.type === 'gift' ? 'giftBox_' + it.id : it.id;
+            const bopts = it.type === 'gift' ? { letterText: it.text || '', letterEmoji: it.emoji || '🎅' } : undefined;
+            let left = Math.max(1, it.count || 1);
+            const step = () => {
+              if (left <= 0) { setTimeout(next, 600); return; }
+              _santaWaitIdle(bid, () => {
+                try { const ch = document.getElementById('_santaChip'); if (ch) ch.style.display = 'none'; _santaOpenBox(bid, 1, bopts); }
+                catch (e) { console.warn('santa open', e); try { showToast('Santa: ' + e.message); } catch (e2) {} }
+                left--; setTimeout(step, 1500);
+              });
+            };
+            setTimeout(step, 900);
+            return;
+          }
+          let info = null;
+          try { info = _santaGrant(it); } catch (e) { console.warn('santa grant', e); }
+          const ds = _santaDescribe(it);
+          _santaChip('🎅 ' + (info || ((ds.count > 1 ? '×' + ds.count + ' ' : '') + ds.label)), ds.img);
+          try { save(); ui(); } catch (e) {}
+          setTimeout(next, 1300);
+        };
+        next();
+      }, 3700);
+    }, hold);
+  }, 3700);
+}
+
+/* ---- admin side ---- */
+function santaCatChange() {
+  const cat = document.getElementById('apSantaCat').value, sel = document.getElementById('apSantaItem'), cnt = document.getElementById('apSantaCount');
+  let opts = '';
+  const nw = document.getElementById('apSantaNoteWrap'); if (nw) nw.style.display = cat === 'gift' ? 'block' : 'none';
+  if (cat === 'skin') {
+    const src = document.getElementById('apModSkinId');
+    if (src) opts = Array.from(src.options).map(o => '<option value="' + o.value + '">' + o.textContent + '</option>').join('');
+    cnt.value = 1; cnt.disabled = true;
+  } else {
+    cnt.disabled = false;
+    if (cat === 'kspt') opts = [1, 2, 3, 5, 10, 24, 50, 100].map(h => '<option value="' + h + '">' + h + ' h of income</option>').join('');
+    else if (cat === 'ek') opts = '<option value="ek">EK</option>';
+    else if (cat === 'key') opts = _SANTA_KEYS.map(k => '<option value="' + k + '">' + k + ' key</option>').join('');
+    else if (cat === 'gift') opts = Object.keys(_SANTA_GIFTS).map(k => '<option value="' + k + '">' + _SANTA_GIFTS[k] + '</option>').join('');
+    else if (cat === 'box') opts = Object.keys(_SANTA_BOXES).map(k => '<option value="' + k + '">' + _SANTA_BOXES[k][0] + '</option>').join('');
+  }
+  sel.innerHTML = opts;
+}
+function santaAddItem() {
+  const cat = document.getElementById('apSantaCat').value, id = document.getElementById('apSantaItem').value;
+  let count = Math.max(1, Math.min(9999, parseInt(document.getElementById('apSantaCount').value) || 1));
+  if (!id) return;
+  if (cat === 'skin') count = 1;
+  const item = { type: cat, id, count };
+  if (cat === 'gift') {
+    const note = (document.getElementById('apSantaNote').value || '').trim();
+    if (id === 'letter' && !note) { showToast('Write the message for the letter'); return; }
+    item.text = note.slice(0, 300); item.emoji = (document.getElementById('apSantaEmoji').value || '🎅').trim() || '🎅';
+  }
+  _santaBag.push(item);
+  santaRenderBag();
+}
+function santaRemoveItem(i) { _santaBag.splice(i, 1); santaRenderBag(); }
+function santaClearBag() { _santaBag = []; santaRenderBag(); }
+function santaRenderBag() {
+  const el = document.getElementById('apSantaBag'); if (!el) return;
+  if (!_santaBag.length) { el.innerHTML = '<span style="color:#9fa8da;">Bag is empty</span>'; return; }
+  el.innerHTML = _santaBag.map((it, i) => {
+    const ds = _santaDescribe(it);
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><img src="' + ds.img + '" style="width:24px;height:24px;object-fit:contain;" onerror="this.style.opacity=.3"><span style="flex:1;color:#fff;">' + (ds.count > 1 ? '×' + ds.count + ' ' : '') + ds.label + ' <small style="color:#9fa8da;">(' + it.type + ')</small></span><button class="ap-btn ap-btn-red ap-btn-sm" onclick="santaRemoveItem(' + i + ')">✕</button></div>';
+  }).join('');
+}
+function _santaAdminInit() {
+  const c = document.getElementById('apSantaCat');
+  if (c && !c.dataset.init) { c.dataset.init = '1'; santaCatChange(); santaRenderBag(); }
+}
+async function adminSendSanta() {
+  if (!_isAdminUser()) return;
+  if (!_santaBag.length) { showToast('Bag is empty'); return; }
+  const onlineOnly = document.getElementById('apSantaWho').value === 'online';
+  await _db.ref('admin/santaGift').set({ bag: _santaBag.slice(), onlineOnly, ts: Date.now() });
+  setTimeout(() => _db.ref('admin/santaGift').remove(), 15000);
+  showToast('🎅 Santa sent (' + _santaBag.length + ' gifts)');
+}
+// ===== /SANTA =====
 
 // ===== CHESS BOX (25 taps) =====
 const chessBoxRewards = [
@@ -9893,7 +10200,7 @@ function _openChessBox() {
       d.tokens += val; text = `+${formatNumber(val)} KSPT (${r.hours}h)`; break; }
     case 'ek':
       d.ek = (d.ek || 0) + r.value; d.ekLifetime = (d.ekLifetime || 0) + r.value; text = `+${r.value} EK!`; break;
-    case 'puzzle': giveRandomPuzzlePiece(); text = t('xg_puzzle'); break;
+    case 'puzzle': { const _pi = _pzGiveInfo(); text = _pi ? _pi.text : t('xg_puzzle'); if (_pi) img = _pi.img; break; }
     case 'key':
       if (!d.keys) d.keys = {};
       d.keys[r.color] = (d.keys[r.color] || 0) + 1;
@@ -11144,6 +11451,9 @@ const SKIN_INCOME = {
   dragon: 250,
   eggi: 25,
   viking: 5,
+  christmaskspt: 5,
+  snowcoin: 40,
+  santa: 25,
   wheel: 15,
   target: 30,
   bird: 30,
@@ -11750,6 +12060,7 @@ function getSkinImage(skinId, euroVar = 1, artemVar = 0) {
     'skin_zombie_train': 'zomb.png',
     'eggi': 'eggi.png',
     'viking': 'vikikng.png',
+    'christmaskspt': 'kspt_christmas.png', 'snowcoin': 'snowman_coin.png', 'santa': 'santa.png',
     'michabottle': _michaBottleSvg(0),
     'wheel': 'wheel.png',
     'target': 'target.png',
@@ -11920,7 +12231,7 @@ function applySkin(skinId, variant = null) {
   const _skinOwnedViaFuse = d.fuseSkins && d.fuseSkins[skinId];
   if (skinId !== 'default' && !d.skins[skinId] && !_skinOwnedViaSecret && !_skinOwnedViaFuse) {
     // Особые скины из боксов (не покупаются)
-    if (skinId === 'gkspt' || skinId === 'cyber_android' || skinId === 'dirty' || skinId === 'doge') {
+    if (skinId === 'gkspt' || skinId === 'cyber_android' || skinId === 'dirty' || skinId === 'doge' || skinId === 'christmaskspt' || skinId === 'snowcoin' || skinId === 'santa') {
       showToast(t('locked'));
       return;
     }
@@ -12254,6 +12565,16 @@ function handleTapSkinAnimation() {
       coin.src = eggFrames[eStage];
       break;
     }
+    case "snowcoin": {
+      coin.dataset.toggle = coin.dataset.toggle === "1" ? "0" : "1";
+      coin.src = coin.dataset.toggle === "1" ? "snowman_coin1.png" : "snowman_coin.png";
+      break;
+    }
+    case "santa": {
+      coin.dataset.toggle = coin.dataset.toggle === "1" ? "0" : "1";
+      coin.src = coin.dataset.toggle === "1" ? "santa1.png" : "santa.png";
+      break;
+    }
     case "viking": {
       coin.dataset.toggle = coin.dataset.toggle === "1" ? "0" : "1";
       coin.src = coin.dataset.toggle === "1" ? "viking1.png" : "vikikng.png";
@@ -12583,6 +12904,9 @@ function updateSkinButtons() {
     "skinCardDragon": 'dragon',
     "skinCardEggi": 'eggi',
     "skinCardViking": 'viking',
+    "skinCardXmasKspt": 'christmaskspt',
+    "skinCardSnowCoin": 'snowcoin',
+    "skinCardSanta": 'santa',
     "skinCardTarget": 'target',
     "skinCardGreatJoost": 'greatjoost',
     "skinCardAngel": 'angel',
@@ -12602,7 +12926,7 @@ function updateSkinButtons() {
     }
   }
   
-  const skins = ["default", "what", "burger", "joost", "dog", "diam", "tung", "priz", "euro", "space", "wheel", "kostia", "pixe", "onion", "cookie", "metka", "seri", "mystic", "capsule", "siulai", "artem", "ruka", "banditx", "dirty", "goldcoin", "gkspt", "cyber_android", "brb", "doge", "corrupted", "failed", "goldensafe", "bhole", "toilet", "capsulememe", "ufo", "dragon", "crypto_heart", "eggi", "viking", "target", "greatjoost", "angel", "diamond_kspt", "precious_coin", "mops", "bulldog", "demon", "fakecapsule", "emojitap", "michabottle"];
+  const skins = ["default", "what", "burger", "joost", "dog", "diam", "tung", "priz", "euro", "space", "wheel", "kostia", "pixe", "onion", "cookie", "metka", "seri", "mystic", "capsule", "siulai", "artem", "ruka", "banditx", "dirty", "goldcoin", "gkspt", "cyber_android", "brb", "doge", "corrupted", "failed", "goldensafe", "bhole", "toilet", "capsulememe", "ufo", "dragon", "crypto_heart", "eggi", "viking", "target", "christmaskspt", "snowcoin", "santa", "greatjoost", "angel", "diamond_kspt", "precious_coin", "mops", "bulldog", "demon", "fakecapsule", "emojitap", "michabottle"];
   
   skins.forEach(s => {
     const button = document.getElementById("skin-" + s);
@@ -12651,7 +12975,7 @@ function updateSkinButtons() {
             cookie: 40780, metka: 0, seri: 0, mystic: 0, capsule: 0, artem: 0,
             ruka: 172080, banditx: 542123, goldcoin: 1120000, brb: 5000000,
             fakecapsule: 2500000, emojitap: 10000000,
-            eggi: 0, viking: 0, target: 0, michabottle: 0
+            eggi: 0, viking: 0, target: 0, michabottle: 0, christmaskspt: 0, snowcoin: 0, santa: 0
         };
 
         if (s === "mystic") {
@@ -12681,7 +13005,7 @@ function updateSkinButtons() {
             button.className = d.skins[s] ? "" : "owned";
             button.onclick = d.skins[s] ? () => applySkin(s) : null;
 
-        } else if (s === "eggi" || s === "viking" || s === "target") {
+        } else if (s === "eggi" || s === "viking" || s === "target" || s === "christmaskspt" || s === "snowcoin" || s === "santa") {
             const isOwned = (d.skins && d.skins[s]) || (d.secretSkins && d.secretSkins[s]);
             if (d.skin === s) {
                 button.textContent = t('active');
@@ -12867,6 +13191,7 @@ function updateSkinPreviews() {
     'target': 'target.png',
     'eggi': 'eggi.png',
     'viking': 'vikikng.png',
+    'christmaskspt': 'kspt_christmas.png', 'snowcoin': 'snowman_coin.png', 'santa': 'santa.png',
     'michabottle': _michaBottleSvg(0),
     'bird': 'bird.png',
     'greatjoost': 'just.png',
@@ -12898,7 +13223,7 @@ function updateSkinPreviews() {
         isOwned = d.skins && d.skins['siulai'] || d.puzzle2Done;
       } else if (skin === 'goldensafe' || skin === 'corrupted' || skin === 'failed') {
         isOwned = (d.skins && d.skins[skin]) || (d.secretSkins && d.secretSkins[skin]);
-      } else if (skin === 'eggi' || skin === 'viking' || skin === 'target') {
+      } else if (skin === 'eggi' || skin === 'viking' || skin === 'target' || skin === 'christmaskspt' || skin === 'snowcoin' || skin === 'santa') {
         isOwned = (d.skins && d.skins[skin]) || (d.secretSkins && d.secretSkins[skin]);
       } else if (skin === 'greatjoost' || skin === 'angel' || skin === 'demon') {
         isOwned = (d.secretSkins && d.secretSkins[skin]);
@@ -15500,14 +15825,18 @@ function setupCropInteractions() {
     startY = e.clientY - cropData.y;
     
     document.addEventListener('mousemove', drag);
-    document.addEventListener('touchmove', function(e) {
-      e.preventDefault();
-      const touch = e.touches[0];
-      drag({ clientX: touch.clientX, clientY: touch.clientY });
-    });
+    document.removeEventListener('touchmove', cropTouchMove);
+    document.addEventListener('touchmove', cropTouchMove, { passive: false });
     
     document.addEventListener('mouseup', stopDrag);
     document.addEventListener('touchend', stopDrag);
+    document.addEventListener('touchcancel', stopDrag);
+  }
+  function cropTouchMove(e) {
+    if (!isDragging) return;
+    if (e.cancelable) e.preventDefault();
+    const touch = e.touches[0];
+    drag({ clientX: touch.clientX, clientY: touch.clientY });
   }
   
   function drag(e) {
@@ -15521,6 +15850,9 @@ function setupCropInteractions() {
     isDragging = false;
     document.removeEventListener('mousemove', drag);
     document.removeEventListener('mouseup', stopDrag);
+    document.removeEventListener('touchmove', cropTouchMove);
+    document.removeEventListener('touchend', stopDrag);
+    document.removeEventListener('touchcancel', stopDrag);
   }
   
   updateCropImage();
@@ -15792,14 +16124,18 @@ function setupChartDrag() {
     chartDragStartOffset = getTokenData().chartOffset || 0;
     
     document.addEventListener('mousemove', chartDrag);
-    document.addEventListener('touchmove', function(e) {
-      e.preventDefault();
-      const touch = e.touches[0];
-      chartDrag({ clientX: touch.clientX, clientY: touch.clientY });
-    });
+    document.removeEventListener('touchmove', chartTouchMove);
+    document.addEventListener('touchmove', chartTouchMove, { passive: false });
     
     document.addEventListener('mouseup', stopChartDrag);
     document.addEventListener('touchend', stopChartDrag);
+    document.addEventListener('touchcancel', stopChartDrag);
+  }
+  function chartTouchMove(e) {
+    if (!chartIsDragging) return;
+    if (e.cancelable) e.preventDefault();
+    const touch = e.touches[0];
+    chartDrag({ clientX: touch.clientX, clientY: touch.clientY });
   }
   
   function chartDrag(e) {
@@ -15820,6 +16156,9 @@ function setupChartDrag() {
     chartIsDragging = false;
     document.removeEventListener('mousemove', chartDrag);
     document.removeEventListener('mouseup', stopChartDrag);
+    document.removeEventListener('touchmove', chartTouchMove);
+    document.removeEventListener('touchend', stopChartDrag);
+    document.removeEventListener('touchcancel', stopChartDrag);
   }
 }
 
@@ -15926,9 +16265,9 @@ function initMarketUI() {
     <div class="card">
       <div class="card-title">${t('personal_token')}</div>
       <div class="card-sub">${t('create_token_desc')}</div>
-      ${(function(){ const mine = (d.market.myTokens||[]).filter(t=>String(t.creatorId)===_getMyId()); return mine.length < 3; })() ? `
+      ${(function(){ const mine = (d.market.myTokens||[]).filter(t=>String(t.creatorId)===_getMyId()); return mine.length < MAX_USER_TOKENS; })() ? `
         <button onclick="createPersonalToken()" style="background:#ff9800; color:#000; margin-bottom:10px;">${t('create_token')} (899 KSPT)</button>
-      ` : `<div style="font-size:12px;color:#ff9800;margin-bottom:8px;">Max 3 tokens per user</div>`}
+      ` : `<div style="font-size:12px;color:#ff9800;margin-bottom:8px;">Max ${MAX_USER_TOKENS} tokens per user</div>`}
       ${(d.market.myTokens && d.market.myTokens.length > 0) ? d.market.myTokens.map(tok => `
         <div style="border:1px solid ${String(tok.creatorId) === _getMyId() ? '#ff9800' : '#333'};border-radius:10px;padding:8px;margin-top:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;"
              onclick="showTokenDetail('${tok.firebaseId}')">
@@ -15951,7 +16290,7 @@ function initMarketUI() {
           ` : ''}
         </div>
       `).join('') : ''}
-      <div style="font-size:11px;color:#555;margin-top:6px;">${t('delete_warning')} · Max 3 tokens</div>
+      <div style="font-size:11px;color:#555;margin-top:6px;">${t('delete_warning')} · Max ${MAX_USER_TOKENS} tokens</div>
     </div>
   `;
   
@@ -16249,9 +16588,9 @@ function confirmTokenCreation() {
     return;
   }
 
-  const myTokenCount = (d.market.myTokens || []).filter(t => String(t.creatorId) === _getMyId()).length;
-  if (myTokenCount >= 3) {
-    showToast('You can only create 3 tokens');
+  const myTokenCount = _myTokenCount();
+  if (myTokenCount >= MAX_USER_TOKENS) {
+    showToast('You can only create ' + MAX_USER_TOKENS + ' tokens');
     return;
   }
   
@@ -16336,9 +16675,8 @@ function editAccount() {
 }
 
 function createPersonalToken() {
-  const myTokens = (d.market.myTokens || []).filter(t => String(t.creatorId) === _getMyId());
-  if (myTokens.length >= 3) {
-    showToast('Max 3 tokens allowed');
+  if (_myTokenCount() >= MAX_USER_TOKENS) {
+    showToast('Max ' + MAX_USER_TOKENS + ' tokens allowed');
     return;
   }
   currentMarketView = 'createToken';
@@ -16752,6 +17090,13 @@ function _tickMyTokens(now) {
   }
 }
 
+const MAX_USER_TOKENS = 3;
+// считаем только СВОИ токены, каждый firebaseId один раз (в myTokens лежат токены всех игроков + локальные копии)
+function _myTokenCount() {
+  const me = _getMyId(), seen = {};
+  (d.market.myTokens || []).forEach(t => { if (t && String(t.creatorId) === me) seen[t.firebaseId || (t.ticker + '_' + t.createdAt)] = 1; });
+  return Object.keys(seen).length;
+}
 function _getMyId() {
   return String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id || localStorage.getItem('_kspt_uid') || 'local');
 }
@@ -18754,11 +19099,14 @@ async function cnOnOpen() {
   clearInterval(cnTick);
   cnTick = setInterval(cnOnTick, 1000);
   cnCheckExpedition();
+  cnCheckWar();
 }
 function cnOnTick() {
   const el = document.getElementById('countries');
   if (!el || !el.classList.contains('active')) { clearInterval(cnTick); cnTick = 0; return; }
   const m = cnMine();
+  try { cnUpdateWarBar(); } catch (e) {}
+  if (m && m.war && m.war.endTs <= Date.now()) cnCheckWar();
   if (m && m.exp) {
     if (m.exp.endTs <= Date.now()) cnCheckExpedition();
     else { const t = document.getElementById('cnExpTimer'); if (t) t.textContent = cnFmtTime(m.exp.endTs - Date.now()); }
@@ -18945,6 +19293,16 @@ function cnDraw() {
       ctx.font = 'bold ' + Math.max(9, Math.min(15, z * .8)) + 'px Outfit, sans-serif';
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.fillStyle = '#fff';
       const ty = cy + z * .85; ctx.strokeText(c.name, cx, ty); ctx.fillText(c.name, cx, ty);
+      // capital city name (when zoomed in)
+      if (z >= 12) {
+        const tw = M.townAt && M.townAt[c.capital.x + '_' + c.capital.y];
+        const cap = c.capName || (tw && tw.name) || (typeof tw === 'string' ? tw : '');
+        if (cap) {
+          ctx.font = '600 ' + Math.max(9, Math.min(13, z * .6)) + 'px Outfit, sans-serif';
+          ctx.fillStyle = '#ffd54f'; const ty2 = ty + Math.max(11, Math.min(16, z * .75));
+          ctx.strokeText('⭐ ' + cap, cx, ty2); ctx.fillText('⭐ ' + cap, cx, ty2);
+        }
+      }
     }
   }
   if (z >= 15) {
@@ -18976,6 +19334,7 @@ function cnDraw() {
     ctx.strokeRect(px(cnSel.x) + 1, py(cnSel.y) + 1, z - 2, z - 2);
   }
   if (cnFx.length) { cnDrawFx(ctx, vx, vy, z); if (cnFx.length) cnQueueDraw(); }
+  try { if (cnDrawWars(ctx, vx, vy, z)) cnQueueDraw(); } catch (e) { console.warn('wars', e); }
 }
 
 /* ---------- touch / mouse input ---------- */
@@ -19208,7 +19567,7 @@ function cnRenderExp() {
       '<div style="font-size:13px;color:#80deea;">' + cnT('Идёт к клетке ', 'Heading to cell ') + mine.exp.tx + ', ' + mine.exp.ty + ' (+' + mine.exp.n + ' ' + cnT('кл.', 'cells') + ')</div>' +
       '<div id="cnExpTimer" style="font-size:26px;font-weight:800;color:#fff;margin:6px 0;">' + cnFmtTime(mine.exp.endTs - Date.now()) + '</div>' +
       '<button class="cnBtn" style="background:#37474f;" onclick="cnCenterOn(' + mine.exp.tx + ',' + mine.exp.ty + ',14);cnQueueDraw()">' + cnT('Показать на карте', 'Show on map') + '</button>' +
-      (mine.exp.endTs > Date.now() ? ' <button class="cnBtn" style="background:' + ((d.keys && d.keys.yellow > 0) ? '#f9a825;color:#000' : '#333') + ';margin-top:6px;" onclick="cnSkipExpKey()">🟡 ' + cnT('Ускорить жёлтым ключом', 'Skip with Yellow Key') + ' (' + ((d.keys && d.keys.yellow) || 0) + ')</button>' : '');
+      (mine.exp.endTs > Date.now() ? ' <button class="cnBtn" style="background:' + ((d.keys && d.keys.yellow > 0) ? '#f9a825;color:#000' : '#333') + ';margin-top:6px;" onclick="cnGoSkipKey()">🟡 ' + cnT('Ускорить жёлтым ключом', 'Skip with Yellow Key') + ' (' + ((d.keys && d.keys.yellow) || 0) + ')</button>' : '');
   } else {
     const isBr = cnExpKind === 'bridge', LIST = isBr ? CN_BRIDGE : CN_EXP;
     if (!LIST.find(o => o.id === cnExpChoice)) cnExpChoice = isBr ? 'b6' : 'm';
@@ -19288,6 +19647,21 @@ async function cnBuildBridge(uid, tx, ty, n) {
   }
   cnNetCache = null; cnQueueDraw();
   return got;
+}
+async function cnSkipExpNow(keyColor) {
+  try {
+    const res = await _db.ref('countries/' + cnUid() + '/exp').transaction(cur => (cur && cur.endTs > Date.now()) ? Object.assign({}, cur, { endTs: Date.now() - 1 }) : undefined);
+    if (!res.committed) { d.keys[keyColor] = (d.keys[keyColor] || 0) + 1; save(); updateKeysUI(); showToast(cnT('Экспедиция уже завершена', 'Expedition already finished')); return; }
+    showToast('🟡 ' + cnT('Экспедиция ускорена', 'Expedition skipped'));
+    if (cnCountries[cnUid()] && cnCountries[cnUid()].exp) cnCountries[cnUid()].exp.endTs = Date.now() - 1;
+    cnCheckExpedition();
+  } catch (e) { console.error(e); d.keys[keyColor] = (d.keys[keyColor] || 0) + 1; save(); }
+}
+function cnGoSkipKey() {
+  openScreen('capsuleScreen');
+  showIventTab('keys');
+  const i = getVisibleKeyColors().indexOf('yellow'); if (i >= 0) currentKeyIndex = i;
+  updateKeysUI();
 }
 async function cnSkipExpKey() {
   const mine = cnMine(); if (!mine || !mine.exp || mine.exp.endTs <= Date.now() || cnBusy) return;
@@ -19654,7 +20028,8 @@ function cnAttackHtml(x, y, o, oc) {
     '<div style="font-weight:700;color:#fff;font-size:13px;margin-bottom:4px;">⚔️ ' + cnT('Атака', 'Attack') + '</div>' +
     '<div style="font-size:12px;color:#9fa8da;">' + cnT('Войска врага: ', 'Enemy forces: ') + '🪖' + enM.a + ' ✈️' + enM.f + ' 🚢' + enM.n + '</div>';
   let why = '';
-  if (!type) {
+  if (mine.war) why = '⚔️ ' + cnT('Война уже идёт — дождись битвы', 'A war is already underway — wait for the battle');
+  else if (!type) {
     const nr = cnNearestOwn(x, y), sr = cnSeaRange(myM.n), ar = cnAirRange(myM.f);
     why = cnT('Слишком далеко' + (nr ? ' (' + nr.d + ' кл.)' : '') + '. Дальность: 🚢 ' + (sr || '—') + ', ✈️ ' + (ar || '—') + '. Нужна общая граница, либо флот (от ' + (CN_SEA_RANGE + 0) + ' кл.) или авиация (от ' + (CN_SEA_RANGE + 2) + ' кл.). Больше кораблей и самолётов — дальше удар.',
       'Too far' + (nr ? ' (' + nr.d + ' cells)' : '') + '. Range: 🚢 ' + (sr || '—') + ', ✈️ ' + (ar || '—') + '. You need a shared border, or ships (from ' + CN_SEA_RANGE + ' cells) or aircraft (from ' + (CN_SEA_RANGE + 2) + ' cells). More ships and aircraft = longer reach.');
@@ -19668,7 +20043,7 @@ function cnAttackHtml(x, y, o, oc) {
     const odds = ratio >= 1.4 ? ['#69f0ae', cnT('высокие', 'high')] : ratio >= 1.05 ? ['#ffd54f', cnT('средние', 'medium')] : ['#ff8a80', cnT('низкие', 'low')];
     html += '<div style="font-size:12px;color:#c5cae9;margin:4px 0;">' + (type === 'sea' ? '🌊 ' + cnT('Атака через море', 'Sea attack') : type === 'air' ? '✈️ ' + cnT('Воздушный удар', 'Air strike') : '🏹 ' + cnT('Атака по суше', 'Land attack')) + '<br>' +
       cnT('Твоя сила ', 'Your power ') + a.toFixed(1) + ' ' + cnT('против ', 'vs ') + df.toFixed(1) + ' · ' + cnT('шансы: ', 'odds: ') + '<b style="color:' + odds[0] + ';">' + odds[1] + '</b><br>' +
-      cnT('При победе заберёшь ~', 'A win takes ~') + est + ' ' + cnT('клеток', 'cells') + '</div>' +
+      cnT('При победе заберёшь ~', 'A win takes ~') + est + ' ' + cnT('клеток', 'cells') + '<br>⏳ ' + cnT('Война длится 10 минут: враг успеет усилиться', 'The war lasts 10 minutes: the enemy can reinforce') + '</div>' +
       '<button class="cnBtn" style="background:#c62828;width:100%;padding:12px;font-size:14px;" onclick="cnAttack(' + x + ',' + y + ')">⚔️ ' + cnT('Атаковать', 'Attack') + ' · ' + formatNumber(c.k, 0) + ' KSPT + ' + c.ek + ' EK</button>';
   } else html += '<div style="font-size:12px;color:#ff8a80;margin-top:4px;">' + why + '</div>';
   return html + '</div>';
@@ -19684,6 +20059,10 @@ function cnLossFn(rate) {
 }
 function cnLogPush(uid, ru, en, win) { return _db.ref('countryLog/' + uid).push({ ts: Date.now(), ru, en, win: !!win }); }
 
+const CN_WAR_MS = 10 * 60000;   // a war lasts 10 minutes: march → reinforcements → defenders → clash → result
+const _cnMilTxt = l => '🪖' + (l.a || 0) + ' ✈️' + (l.f || 0) + ' 🚢' + (l.n || 0);
+function cnLossOf(m, rate) { const r = {}; ['a', 'f', 'n'].forEach(t => { const v = m[t] || 0; r[t] = Math.min(v, Math.ceil(v * rate)); }); return r; }
+
 async function cnAttack(x, y) {
   if (cnBusy) return; cnBusy = true;
   try {
@@ -19691,6 +20070,7 @@ async function cnAttack(x, y) {
     const [mS, cellS, pauseS] = await Promise.all([_db.ref('countries/' + uid).once('value'), _db.ref('world/cells/' + x + '_' + y).once('value'), _db.ref('world/warPaused').once('value')]);
     const me = mS.val(), def = cellS.val();
     if (!me) return;
+    if (me.war) { showToast('⚔️ ' + cnT('Война уже идёт', 'A war is already underway')); return; }
     if (pauseS.val()) { showToast('⏸ ' + cnT('Войны временно приостановлены', 'Wars are paused')); return; }
     if (!def || def === uid) { showToast(cnT('Клетка уже не принадлежит врагу', 'Cell is no longer enemy-owned')); return; }
     const dC = (await _db.ref('countries/' + def).once('value')).val(); if (!dC) return;
@@ -19698,29 +20078,59 @@ async function cnAttack(x, y) {
     if (cnShieldUntil(dC) > now) { showToast('🛡 ' + cnT('У цели щит', 'Target is shielded')); return; }
     if ((me.lastAtk || 0) + CN_ATK_CD_MS > now) { showToast('⏱ ' + cnT('Перезарядка', 'Cooldown')); return; }
     const type = cnAtkType(x, y); if (!type) { showToast(cnT('Слишком далеко', 'Too far')); return; }
-    const mM = cnMil(me), dM = cnMil(dC);
+    const mM = cnMil(me);
     if (type === 'sea' && mM.n < 1) { showToast(cnT('Нужен флот', 'Navy required')); return; }
     if (type === 'air' && mM.f < 1) { showToast(cnT('Нужна авиация', 'Air force required')); return; }
     if (mM.a + mM.f + mM.n < 1) { showToast(cnT('Нет войск', 'No forces')); return; }
     const cost = cnAtkCost();
     if (d.tokens < cost.k || (d.ek || 0) < cost.ek) { showToast(cnT('Не хватает ресурсов', 'Not enough resources')); return; }
     d.tokens -= cost.k; d.ek = (d.ek || 0) - cost.ek; save(); if (typeof ui === 'function') ui();
-    await _db.ref('countries/' + uid).update({ lastAtk: now, shieldUntil: now });
+    const src = cnNearestOwn(x, y) || { x, y };
+    const war = { startTs: now, endTs: now + CN_WAR_MS, tx: x, ty: y, def, defName: dC.name, type, sx: src.x, sy: src.y, a: mM.a, f: mM.f, n: mM.n };
+    await _db.ref('countries/' + uid).update({ lastAtk: now, shieldUntil: now, war });
+    cnLogPush(def, '⚠️ ' + me.name + ' начала войну против ' + dC.name + '! Войска прибудут через 10 минут — усиль армию!', '⚠️ ' + me.name + ' declared war on ' + dC.name + '! Troops arrive in 10 minutes — reinforce!', false);
+    showToast('⚔️ ' + cnT('Войска выступили! Битва через 10 минут', 'Troops marched out! Battle in 10 minutes'));
+  } catch (e) { console.error(e); showToast(cnT('Ошибка', 'Error')); }
+  finally { cnBusy = false; }
+  cnRenderPanels(); cnQueueDraw();
+}
 
-    const rnd = () => 0.85 + Math.random() * 0.3;
-    const atk = cnAtkPower(mM, type) * rnd(), dfn = cnDefPower(dM, dC, x, y) * rnd();
-    const win = atk > dfn;
-    try { const _src = cnNearestOwn(x, y) || { x, y }; cnAddAttackFx(type, _src.x, _src.y, x, y, mM, win); } catch (e) { console.warn('fx', e); }
-    await _db.ref('countries/' + uid + '/mil').transaction(cnLossFn(win ? 0.10 : 0.25));
-    await _db.ref('countries/' + def + '/mil').transaction(cnLossFn(win ? 0.30 : 0.10));
+let cnWarResolving = false;
+async function cnCheckWar() {
+  const m = cnMine(); if (!m || !m.war || m.war.endTs > Date.now() || cnWarResolving) return;
+  cnWarResolving = true;
+  try { await cnResolveWar(); } catch (e) { console.error('war', e); }
+  cnWarResolving = false;
+  cnRenderPanels(); cnQueueDraw();
+}
+async function cnResolveWar() {
+  const uid = cnUid();
+  const w0 = cnMine() && cnMine().war ? Object.assign({}, cnMine().war) : null;
+  if (!w0) return;
+  // claim the war record exactly once
+  const claim = await _db.ref('countries/' + uid + '/war').transaction(cur => (cur && cur.endTs <= Date.now()) ? null : undefined);
+  if (!claim.committed) return;
+  const w = w0;
+  const [meS, dS, cS] = await Promise.all([_db.ref('countries/' + uid).once('value'), _db.ref('countries/' + w.def).once('value'), _db.ref('world/cells/' + w.tx + '_' + w.ty).once('value')]);
+  const me = meS.val(), dC = dS.val();
+  if (!me) return;
+  if (!dC || cS.val() !== w.def) {
+    cnLogPush(uid, '⚔️ Война против ' + (w.defName || '?') + ' отменена: цель уже недоступна.', '⚔️ War against ' + (w.defName || '?') + ' cancelled: target no longer available.', false);
+    showToast('⚔️ ' + cnT('Цель недоступна, война отменена', 'Target gone, war cancelled'));
+    return;
+  }
+  const def = w.def, x = w.tx, y = w.ty, type = w.type;
+  const cur = cnMil(me), mM = { a: Math.min(cur.a, w.a || 0), f: Math.min(cur.f, w.f || 0), n: Math.min(cur.n, w.n || 0) };
+  const dM = cnMil(dC);
+  const rnd = () => 0.85 + Math.random() * 0.3;
+  const atk = cnAtkPower(mM, type) * rnd(), dfn = cnDefPower(dM, dC, x, y) * rnd();
+  const win = atk > dfn;
+  const aLoss = cnLossOf(cur, win ? 0.10 : 0.25), dLoss = cnLossOf(dM, win ? 0.30 : 0.10);
+  await _db.ref('countries/' + uid + '/mil').transaction(cnLossFn(win ? 0.10 : 0.25));
+  await _db.ref('countries/' + def + '/mil').transaction(cnLossFn(win ? 0.30 : 0.10));
+  const res = { win, atk, dfn, got: 0, aLoss, dLoss, defName: dC.name, townHit: false, capHit: false, wiped: false };
 
-    if (!win) {
-      cnLogPush(def, '🛡 ' + me.name + ' атаковала ' + dC.name + ' и была отбита!', '🛡 ' + me.name + ' attacked ' + dC.name + ' and was repelled!', true);
-      cnLogPush(uid, '❌ Атака на ' + dC.name + ' провалилась (' + atk.toFixed(1) + ' vs ' + dfn.toFixed(1) + ')', '❌ Attack on ' + dC.name + ' failed (' + atk.toFixed(1) + ' vs ' + dfn.toFixed(1) + ')', false);
-      showToast('❌ ' + cnT('Атака отбита', 'Attack repelled'));
-      return;
-    }
-    // victory: capture a whole chunk of connected enemy cells starting at the target
+  if (win) {
     const defCells = cnCount(def);
     const want = cnCapWant(atk / dfn, defCells);
     const seen = { [x + '_' + y]: 1 }, queue = [[x, y]], cand = [];
@@ -19731,32 +20141,153 @@ async function cnAttack(x, y) {
         if (!seen[k] && cnOwnerOf(nx, ny) === def) { seen[k] = 1; queue.push([nx, ny]); }
       });
     }
-    const results = await Promise.all(cand.map(c => _db.ref('world/cells/' + c[0] + '_' + c[1]).transaction(cur => cur === def ? uid : undefined)));
-    const taken = cand.filter((c, i) => results[i].committed), got = taken.length;
-    // capital / elimination handling for the defender
+    const results = await Promise.all(cand.map(c => _db.ref('world/cells/' + c[0] + '_' + c[1]).transaction(cu => cu === def ? uid : undefined)));
+    const taken = cand.filter((c, i) => results[i].committed);
+    res.got = taken.length;
     const all = (await _db.ref('world/cells').once('value')).val() || {};
     const left = Object.keys(all).filter(k => all[k] === def);
-    let extraRu = '', extraEn = '';
     if (!left.length) {
       const upd = {}; upd['countries/' + def] = null; upd['countryNames/' + cnNameKey(dC.name)] = null;
       await _db.ref().update(upd); await cnSetBan(def, Date.now() + CN_BAN_MS, 'conquered');
-      extraRu = ' Страна уничтожена!'; extraEn = ' The country was wiped out!';
+      res.wiped = true;
     } else {
       await _db.ref('countries/' + def).update({ shieldUntil: Date.now() + CN_VICTIM_SHIELD_MS });
       if (dC.capital && taken.some(c => c[0] === dC.capital.x && c[1] === dC.capital.y)) {
         const towns = cnBuildMap().towns.filter(tw => all[tw.x + '_' + tw.y] === def);
         const np = towns.length ? { x: towns[0].x, y: towns[0].y } : (() => { const p = left[0].split('_'); return { x: +p[0], y: +p[1] }; })();
         await _db.ref('countries/' + def).update({ capital: np });
-        extraRu = ' Столица захвачена!'; extraEn = ' Capital captured!';
+        res.capHit = true;
       }
     }
-    const townHit = taken.some(c => cnBuildMap().townAt[c[0] + '_' + c[1]]);
-    cnLogPush(def, '💥 ' + me.name + ' захватила ' + got + ' кл. у ' + dC.name + (townHit ? ' (с городом)' : '') + '.' + extraRu, '💥 ' + me.name + ' captured ' + got + ' cells from ' + dC.name + (townHit ? ' (incl. a city)' : '') + '.' + extraEn, false);
-    cnLogPush(uid, '🏆 Победа над ' + dC.name + ': +' + got + ' кл.' + extraRu, '🏆 Victory over ' + dC.name + ': +' + got + ' cells.' + extraEn, true);
-    showToast('🏆 ' + cnT('Победа! +' + got + ' клеток', 'Victory! +' + got + ' cells'));
-  } catch (e) { console.error(e); showToast(cnT('Ошибка', 'Error')); }
-  finally { cnBusy = false; }
-  cnRenderPanels(); cnQueueDraw();
+    res.townHit = taken.some(c => cnBuildMap().townAt[c[0] + '_' + c[1]]);
+  }
+  // logs for both sides, with a short "what was gained / lost" summary
+  const extraRu = (res.wiped ? ' Страна уничтожена!' : '') + (res.capHit ? ' Столица захвачена!' : '');
+  const extraEn = (res.wiped ? ' The country was wiped out!' : '') + (res.capHit ? ' Capital captured!' : '');
+  if (win) {
+    cnLogPush(def, '💥 ' + me.name + ' захватила ' + res.got + ' кл.' + (res.townHit ? ' (с городом)' : '') + '.' + extraRu + ' Твои потери: ' + _cnMilTxt(dLoss) + '.', '💥 ' + me.name + ' captured ' + res.got + ' cells' + (res.townHit ? ' (incl. a town)' : '') + '.' + extraEn + ' Your losses: ' + _cnMilTxt(dLoss) + '.', false);
+    cnLogPush(uid, '🏆 Победа над ' + dC.name + ': +' + res.got + ' кл.' + extraRu + ' Потери врага: ' + _cnMilTxt(dLoss) + ', твои: ' + _cnMilTxt(aLoss) + '.', '🏆 Victory over ' + dC.name + ': +' + res.got + ' cells.' + extraEn + ' Enemy losses: ' + _cnMilTxt(dLoss) + ', yours: ' + _cnMilTxt(aLoss) + '.', true);
+  } else {
+    cnLogPush(def, '🛡 ' + me.name + ' атаковала ' + dC.name + ' и была отбита! Потери врага: ' + _cnMilTxt(aLoss) + ', твои: ' + _cnMilTxt(dLoss) + '.', '🛡 ' + me.name + ' attacked ' + dC.name + ' and was repelled! Enemy losses: ' + _cnMilTxt(aLoss) + ', yours: ' + _cnMilTxt(dLoss) + '.', true);
+    cnLogPush(uid, '❌ Атака на ' + dC.name + ' отбита. Твои потери: ' + _cnMilTxt(aLoss) + ', врага: ' + _cnMilTxt(dLoss) + '.', '❌ Attack on ' + dC.name + ' repelled. Your losses: ' + _cnMilTxt(aLoss) + ', enemy: ' + _cnMilTxt(dLoss) + '.', false);
+  }
+  cnShowWarResult(res);
+}
+function cnShowWarResult(r) {
+  let m = document.getElementById('cnWarResult');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'cnWarResult';
+    m.style.cssText = 'position:fixed;inset:0;z-index:100010;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;';
+    m.onclick = e => { if (e.target === m) m.style.display = 'none'; };
+    document.body.appendChild(m);
+  }
+  const col = r.win ? '#69f0ae' : '#ff8a80';
+  const row = (k, v) => '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #23234a;font-size:13px;"><span style="color:#9fa8da;">' + k + '</span><b style="color:#fff;text-align:right;">' + v + '</b></div>';
+  m.innerHTML = '<div style="background:#12122b;border:2px solid ' + col + ';border-radius:16px;padding:18px;width:100%;max-width:340px;box-shadow:0 0 30px ' + col + '55;">' +
+    '<div style="font-size:34px;text-align:center;">' + (r.win ? '🏆' : '🛡') + '</div>' +
+    '<div style="font-size:17px;font-weight:800;color:' + col + ';text-align:center;margin-bottom:10px;">' + (r.win ? cnT('Победа над ', 'Victory over ') : cnT('Атака отбита: ', 'Repelled by ')) + cnEsc(r.defName) + '</div>' +
+    row(cnT('Сила', 'Power'), r.atk.toFixed(1) + ' vs ' + r.dfn.toFixed(1)) +
+    (r.win ? row(cnT('Захвачено', 'Captured'), '+' + r.got + ' ' + cnT('кл.', 'cells') + (r.townHit ? ' 🏘' : '') + (r.capHit ? ' ⭐' : '')) : '') +
+    (r.wiped ? row('', '💀 ' + cnT('Страна уничтожена', 'Country wiped out')) : '') +
+    row(cnT('Потери врага', 'Enemy lost'), _cnMilTxt(r.dLoss)) +
+    row(cnT('Твои потери', 'You lost'), _cnMilTxt(r.aLoss)) +
+    '<button class="cnBtn" style="width:100%;margin-top:12px;" onclick="document.getElementById(\'cnWarResult\').style.display=\'none\'">OK</button></div>';
+  m.style.display = 'flex';
+}
+
+/* ---------- war animation: march → air/navy join → defenders come out → clash ---------- */
+function cnWarDefOrigin(w) {
+  if (w._dO) return w._dO;
+  const T = { x: w.tx, y: w.ty };
+  let best = null;
+  const dc = cnCountries[w.def];
+  const consider = (px_, py_) => { const dd = Math.abs(px_ - T.x) + Math.abs(py_ - T.y); if (dd >= 2 && (!best || dd < best.d)) best = { d: dd, x: px_, y: py_ }; };
+  cnBuildMap().towns.forEach(tw => { if (cnOwnerOf(tw.x, tw.y) === w.def) consider(tw.x, tw.y); });
+  if (dc && dc.capital) consider(dc.capital.x, dc.capital.y);
+  return (w._dO = best ? { x: best.x, y: best.y } : { x: T.x - 1, y: T.y });
+}
+function cnDrawWars(ctx, vx, vy, z) {
+  const now = Date.now(); let any = false;
+  const size = Math.max(16, Math.min(40, z * 0.9));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  for (const uid in cnCountries) {
+    const c = cnCountries[uid], w = c && c.war; if (!w) continue;
+    any = true;
+    const p = clamp01((now - w.startTs) / (w.endTs - w.startTs));
+    const P = (cx_, cy_) => [vx + (cx_ + .5) * z, vy + (cy_ + .5) * z];
+    const S = P(w.sx, w.sy), T = P(w.tx, w.ty), dO = cnWarDefOrigin(w), D = P(dO.x, dO.y);
+    const lerp = (A, B, k) => [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k];
+    const dc = cnCountries[w.def], aCol = c.color || '#ff5252', dCol = (dc && dc.color) || '#4fc3f7';
+    const ang = Math.atan2(T[1] - S[1], T[0] - S[0]);
+    const unit = (pos, icon, col, wob, rot, sc) => {
+      ctx.save(); ctx.translate(pos[0], pos[1] + wob);
+      ctx.fillStyle = col; ctx.globalAlpha = .55; ctx.beginPath(); ctx.arc(0, size * .08, size * .5 * (sc || 1), 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
+      if (rot) ctx.rotate(rot);
+      ctx.font = Math.round(size * .8 * (sc || 1)) + 'px sans-serif'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 4; ctx.fillText(icon, 0, 0); ctx.restore();
+    };
+    // route
+    ctx.save(); ctx.strokeStyle = aCol; ctx.globalAlpha = .55; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.moveTo(S[0], S[1]); ctx.lineTo(T[0], T[1]); ctx.stroke(); ctx.restore();
+    const t = performance.now();
+    const wobble = (i) => -Math.abs(Math.sin(t / 130 + i * 1.7)) * size * .18;
+    // main force (marching phase 0 → .6)
+    const mainK = clamp01(p / (w.type === 'air' ? .4 : .6));
+    const nMain = w.type === 'sea' ? Math.min(3, 1 + Math.floor((w.n || 1) / 4)) : w.type === 'air' ? Math.min(4, 1 + Math.floor((w.f || 1) / 3)) : Math.min(5, 2 + Math.floor((w.a || 1) / 5));
+    for (let i = 0; i < nMain; i++) {
+      const k = Math.max(0, mainK - i * .035), pos = lerp(S, T, k), off = (i - (nMain - 1) / 2) * size * .55;
+      pos[0] += Math.cos(ang + Math.PI / 2) * off; pos[1] += Math.sin(ang + Math.PI / 2) * off;
+      if (w.type === 'sea') unit(pos, '🚢', aCol, Math.sin(t / 220 + i) * size * .12);
+      else if (w.type === 'air') unit(pos, '✈️', aCol, 0, ang + Math.PI / 4);
+      else unit(pos, '🪖', aCol, wobble(i));
+    }
+    // aircraft join the ground / sea attack at ~25% and arrive first
+    if (w.type !== 'air' && (w.f || 0) > 0 && p > .25) {
+      const k = clamp01((p - .25) / .3), nA = Math.min(3, 1 + Math.floor(w.f / 4));
+      for (let i = 0; i < nA; i++) { const pos = lerp(S, T, Math.max(0, k - i * .04)); pos[1] -= size * (.7 + i * .15); unit(pos, '✈️', aCol, 0, ang + Math.PI / 4, .85); }
+    }
+    // navy joins a land attack at ~15%
+    if (w.type === 'land' && (w.n || 0) > 0 && p > .15) {
+      const k = clamp01((p - .15) / .45), pos = lerp(S, T, k); pos[1] += size * .8; unit(pos, '🚢', aCol, Math.sin(t / 220) * size * .12, 0, .85);
+    }
+    // defenders come out from their nearest town / capital (55% → 85%)
+    if (p > .55) {
+      const k = clamp01((p - .55) / .3), nD = 3;
+      ctx.save(); ctx.strokeStyle = dCol; ctx.globalAlpha = .5; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(D[0], D[1]); ctx.lineTo(T[0], T[1]); ctx.stroke(); ctx.restore();
+      for (let i = 0; i < nD; i++) { const pos = lerp(D, T, Math.max(0, k - i * .05)); pos[1] += (i - 1) * size * .45; unit(pos, i === 1 ? '🛡️' : '🪖', dCol, wobble(i + 3)); }
+    }
+    // clash
+    if (p > .85) {
+      const pulse = 1 + Math.sin(t / 110) * .18;
+      ctx.save(); ctx.font = Math.round(size * 1.5 * pulse) + 'px sans-serif'; ctx.shadowColor = '#ff6d00'; ctx.shadowBlur = 12; ctx.fillText('💥', T[0], T[1]);
+      ctx.font = Math.round(size * .7) + 'px sans-serif'; ctx.fillText(Math.sin(t / 160) > 0 ? '⚔️' : '🔥', T[0] + size * .7, T[1] - size * .6); ctx.restore();
+    }
+    // timer over the target
+    const left = Math.max(0, w.endTs - now);
+    ctx.save(); ctx.font = 'bold ' + Math.max(11, Math.min(16, z * .75)) + 'px Outfit, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = '#ffeb3b';
+    const lbl = '⚔ ' + cnFmtTime(left); ctx.strokeText(lbl, T[0], T[1] - size * 1.15); ctx.fillText(lbl, T[0], T[1] - size * 1.15); ctx.restore();
+  }
+  return any;
+}
+// banner for the attacker ("war against X") and for the defender ("X is attacking you")
+function cnUpdateWarBar() {
+  const host = document.getElementById('countries'); if (!host) return;
+  let bar = document.getElementById('cnWarBar');
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'cnWarBar';
+    bar.style.cssText = 'position:absolute;left:8px;right:8px;top:8px;z-index:30;pointer-events:none;display:none;flex-direction:column;gap:4px;';
+    host.appendChild(bar);
+  }
+  const my = cnUid(), now = Date.now(), lines = [];
+  for (const u in cnCountries) {
+    const c = cnCountries[u], w = c && c.war; if (!w) continue;
+    if (u === my) lines.push(['#c62828', '⚔️ ' + cnT('Война против ', 'War against ') + cnEsc(w.defName || '?') + ' · ' + cnT('битва через ', 'battle in ') + cnFmtTime(w.endTs - now)]);
+    else if (w.def === my) lines.push(['#e65100', '⚠️ ' + cnEsc(c.name) + ' ' + cnT('атакует тебя! Прибытие через ', 'is attacking you! Arrival in ') + cnFmtTime(w.endTs - now)]);
+  }
+  if (!lines.length) { bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  bar.innerHTML = lines.map(l => '<div style="background:' + l[0] + 'e6;color:#fff;font-weight:700;font-size:12px;padding:6px 10px;border-radius:10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.4);">' + l[1] + '</div>').join('');
 }
 
 /* ---------- battle log ---------- */
@@ -20162,6 +20693,7 @@ function openAdminPanel() {
   if (m) {
     m.style.display = 'flex';
     _adminLoadPlayers();
+    try { _santaAdminInit(); } catch (e) {}
     _adminRenderSaveClipboardStatus();
     _adminUpdateActiveBar();
     clearInterval(window._adminBarInterval);
@@ -20938,7 +21470,7 @@ const _adminStartTs = Date.now();
 let _adminPollTs = { broadcast: _adminStartTs, tapEvent: _adminStartTs, giveOpening: _adminStartTs,
                      skipCooldown: _adminStartTs, giveTickets: _adminStartTs, tempSkin: _adminStartTs,
                      poll: _adminStartTs, forceMusic: _adminStartTs, effects: _adminStartTs, uiChaos: _adminStartTs,
-                     giveXP: _adminStartTs, giveFood: _adminStartTs };
+                     giveXP: _adminStartTs, giveFood: _adminStartTs, santa: _adminStartTs };
 let _adminEventInterval = null;
 
 function _startAdminListener() {
@@ -20981,6 +21513,16 @@ function _startAdminListener() {
     if (d.snowEvDone === v.ts) return;
     if (v.onlineOnly && !_wasOnline(v.ts)) return;
     _snowEvStart(v);
+  });
+
+  _db.ref('admin/santaGift').on('value', snap => {
+    const v = snap.val();
+    if (!v || !v.ts || v.ts <= (_adminPollTs.santa || 0)) return;
+    _adminPollTs.santa = v.ts;
+    if (d.santaDone === v.ts) return;
+    if (v.onlineOnly && !_wasOnline(v.ts)) return;
+    d.santaDone = v.ts; save();
+    _santaPlay(v);
   });
 
   _db.ref('admin/giveOpening').on('value', snap => {
@@ -21169,15 +21711,15 @@ function _startAdminListener() {
     if (!v || v.ts <= _adminPollTs.giveFood) return;
     _adminPollTs.giveFood = v.ts;
     if (v.onlineOnly && !_wasOnline(v.ts)) return;
-    if (typeof _petApplyFoodEffect === 'function' && d.pets && d.pets.active) {
-      const applied = _petApplyFoodEffect(v.foodId);
-      if (applied) {
-        save();
-        if (typeof renderPetsTab === 'function') renderPetsTab();
-        const food = PET_FOOD_DEFS[v.foodId];
-        showToast(`🍖 Free food from Admin! +${food ? food.happiness : '?'}% happiness`);
-      }
-    }
+    if (!v.foodId) return;
+    if (typeof ensurePetsData === 'function') { try { ensurePetsData(); } catch (e) {} }
+    if (!d.pets) d.pets = {};
+    if (!d.pets.foodInventory) d.pets.foodInventory = {};
+    d.pets.foodInventory[v.foodId] = (d.pets.foodInventory[v.foodId] || 0) + 1;
+    save();
+    if (typeof renderPetsTab === 'function') { try { renderPetsTab(); } catch (e) {} }
+    let food = null; try { food = PET_FOOD_DEFS[v.foodId]; } catch (e) {}
+    showToast('🍖 Admin gave you pet food' + (food ? ' (+' + food.happiness + '% happiness)' : '') + ' — it is in your inventory!');
   });
 
 // Poll listener
@@ -22572,7 +23114,7 @@ function _adminApplyOpeningRaw(type, v) {
       };
       if (!d.giftBox) d.giftBox = {};
       d.giftBox.obtained = true;
-      d.giftBox.fromName = 'Admin';
+      d.giftBox.fromName = (v && v.src && String(v.src).indexOf('Santa') >= 0) ? '🎅 Santa' : 'Admin';
       d.giftBox.content  = _giftContentMap[type];
       save(); showToast(t('gift_box_obtained'));
       if (typeof startGiftBoxSequence === 'function') startGiftBoxSequence();
@@ -22583,16 +23125,9 @@ function _adminApplyOpeningRaw(type, v) {
     case 'safeElite': {
       const st = type.replace('safe','').toLowerCase();
       if (!d.safe) d.safe = {};
-      d.safe.lastOpen = 0;
+      // бонусный сейф не должен сбрасывать обычный кулдаун сейфа — запоминаем и вернём после открытия
+      if (window._safeBonusPrevCd === undefined) window._safeBonusPrevCd = d.safe.lastOpen || 0;
       save(); showToast(_fromAdmin(`🔒 ${st} Safe`));
-      // Принудительно показываем вкладку ivent чтобы safeOpenModal был виден
-      const _iventTab = document.getElementById('iventTab');
-      const _mainMenu = document.getElementById('mainMenu');
-      if (_iventTab && _mainMenu) {
-        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
-        _iventTab.style.display = 'block';
-        if (typeof initQuestsTab === 'function') initQuestsTab();
-      }
       setTimeout(() => {
         if (typeof _startSafeOpening === 'function') _startSafeOpening(st);
       }, 150);
@@ -22698,6 +23233,17 @@ function _adminApplySkipCooldown(type) {
       _db.ref('countries/' + cnUid() + '/exp').transaction(cur => (cur && cur.endTs > Date.now()) ? Object.assign({}, cur, { endTs: Date.now() - 1 }) : undefined)
         .then(() => { const c = cnCountries[cnUid()]; if (c && c.exp) c.exp.endTs = Date.now() - 1; if (typeof cnCheckExpedition === 'function') setTimeout(cnCheckExpedition, 300); }).catch(() => {});
     } catch (e) {}
+  }
+  if ((type === 'expedition' || type === 'war' || type === 'all') && typeof _db !== 'undefined' && _db && typeof cnUid === 'function') {
+    try {
+      _db.ref('countries/' + cnUid() + '/war').transaction(cur => (cur && cur.endTs > Date.now()) ? Object.assign({}, cur, { endTs: Date.now() - 1 }) : undefined)
+        .then(() => { const c = cnCountries[cnUid()]; if (c && c.war) c.war.endTs = Date.now() - 1; if (typeof cnCheckWar === 'function') setTimeout(cnCheckWar, 400); }).catch(() => {});
+    } catch (e) {}
+  }
+  if (type === 'plinko' || type === 'all') {
+    // восстанавливаем все попытки плинко и сбрасываем таймер кулдауна
+    d.plinko = { tries: (typeof PLINKO_MAX_TRIES !== 'undefined' ? PLINKO_MAX_TRIES : 5), lastTryTs: 0 };
+    try { if (typeof renderPlinkoUI === 'function') renderPlinkoUI(); } catch (e) {}
   }
   if (type === 'petIncubation' || type === 'all') {
     if (d.pets && d.pets.incubating) {
@@ -25234,6 +25780,7 @@ function showIventTab(tab) {
     return;
   }
 
+  if (tab === 'puzzle') setTimeout(_pzCollapse, 0);
   if (tab === 'pass') {
     if (puzzleTab) puzzleTab.style.display = 'none';
     if (iventTab) iventTab.style.display = 'none';
@@ -25613,6 +26160,47 @@ function claimIventReward(day) {
   ui && ui();
 }
 
+// ===== PUZZLE FOLD (completed puzzles shrink to a small bar) =====
+const _pzOpen = {};
+function _pzCollapse() {
+  try {
+    const list = [
+      ['pz1', document.querySelector('#puzzleTab > .card'), d.puzzleDone],
+      ['pz2', document.getElementById('secondPuzzleCard'), d.puzzle2Done],
+      ['pz3', document.getElementById('thirdPuzzleCard'), d.puzzle3Done],
+      ['pz4', document.getElementById('fourthPuzzleCard'), d.puzzle4Done],
+      ['pz5', document.getElementById('fifthPuzzleCard'), d.puzzle5Done]
+    ];
+    document.querySelectorAll('#newPuzzleCards > .card').forEach((c, i) => list.push(['pz' + (6 + i), c, d['puzzle' + (6 + i) + 'Done']]));
+    list.forEach(([k, card, done]) => {
+      if (!card) return;
+      const cont = card.querySelector('.puzzle-container');
+      let bar = card.querySelector(':scope > .pzFold');
+      const subs = card.querySelectorAll(':scope > .card-sub');
+      if (!done) {
+        if (bar) { bar.remove(); if (cont) cont.style.display = ''; subs.forEach(e => e.style.display = ''); }
+        return;
+      }
+      if (!bar) {
+        bar = document.createElement('div'); bar.className = 'pzFold';
+        bar.style.cssText = 'text-align:center;padding:6px;margin-top:4px;color:#69f0ae;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;';
+        bar.onclick = () => { _pzOpen[k] = !_pzOpen[k]; _pzCollapse(); };
+        card.appendChild(bar);
+      }
+      const open = !!_pzOpen[k];
+      if (cont) cont.style.display = open ? '' : 'none';
+      subs.forEach(e => e.style.display = open ? '' : 'none');
+      const txt = '✅ ' + (open ? '▲' : '▼');
+      if (bar.textContent !== txt) bar.textContent = txt;
+    });
+  } catch (e) {}
+}
+['updatePuzzleUI', 'updateSecondPuzzleUI', 'updateThirdPuzzleUI', 'updateFourthPuzzleUI', 'updateFifthPuzzleUI', 'updateNewPuzzlesUI'].forEach(n => {
+  const f = window[n];
+  if (typeof f === 'function') window[n] = function () { const r = f.apply(this, arguments); _pzCollapse(); return r; };
+});
+setTimeout(_pzCollapse, 800);
+
 // ===== KEYS SYSTEM =====
 let currentKeyIndex = 0;
 const keyColors = ['blue', 'red', 'green', 'yellow', 'black'];
@@ -25716,6 +26304,9 @@ function updateKeyShop(keyColor) {
   const shopItems = document.getElementById('shopItems');
   
   if (!shopTitle || !shopItems) return;
+  const _sig = keyColor + '|' + ((d.keys && d.keys[keyColor] > 0) ? 1 : 0) + '|' + getShopItems(keyColor).map(i => i.name).join(',');
+  if (shopItems._sig === _sig && shopItems.children.length) return;
+  shopItems._sig = _sig;
   
   // Устанавливаем название магазина
   shopTitle.textContent = keyColor === 'admin' ? 'Admin Shop' : `${keyColor.charAt(0).toUpperCase() + keyColor.slice(1)} Shop`;
@@ -25767,7 +26358,8 @@ function getShopItems(keyColor) {
     ],
     yellow: [
       { name: '+10h Income', type: 'income', value: 10, desc: 'Get 10h KSPT income' },
-      { name: 'Tap Boost', type: 'tapBoost', value: 300, desc: '+0.10 KSPT per tap for 5min' }
+      { name: 'Tap Boost', type: 'tapBoost', value: 300, desc: '+0.10 KSPT per tap for 5min' },
+      { name: '⏩ Skip Expedition', type: 'skipExpedition', value: 1, desc: 'Skip the expedition / bridge timer' }
     ],
     black: [
       { name: '+50 Tickets', type: 'tickets', value: 50, desc: 'Add 50 game tickets' },
@@ -25818,6 +26410,11 @@ function buyKeyItem(keyColor, item) {
           showToast(t('open_glitch_first') || "Open Glitch Box first");
           return; 
       }
+  }
+
+  if (item.type === 'skipExpedition') {
+      const _m = (typeof cnMine === 'function') ? cnMine() : null;
+      if (!_m || !_m.exp || _m.exp.endTs <= Date.now()) { showToast('No active expedition or bridge!'); return; }
   }
 
   // === БЛОКИРОВКА ДЛЯ КАПСУЛЫ ===
@@ -25901,6 +26498,10 @@ function applyKeyReward(keyColor, item) {
       // Пропускаем кулдаун капсулы
       d.capsule.lastOpen = 0;
       showToast('Capsule cooldown skipped!');
+      break;
+
+    case 'skipExpedition':
+      if (typeof cnSkipExpNow === 'function') cnSkipExpNow(keyColor);
       break;
 
     case 'skipFuse':
@@ -26051,6 +26652,26 @@ function openMultipleCapsules(count) {
 }
 
 // Дать случайный кусочек пазла
+// выдаёт кусок пазла и возвращает {text,img} с настоящей картинкой куска (а не общей puz.png)
+function _pzGiveInfo() {
+  const keys = ['puzzles', 'puzzles2', 'puzzles3', 'puzzles4', 'puzzles5', 'puzzles6', 'puzzles7', 'puzzles8'];
+  const before = keys.map(k => d[k] ? Array.from(d[k]) : null);
+  giveRandomPuzzlePiece();
+  for (let p = 0; p < keys.length; p++) {
+    const a = d[keys[p]], b = before[p]; if (!a || !b) continue;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] && !b[i]) {
+        if (p === 0) return { text: 'Puzzle Piece ' + (i + 1) + '!', img: 'pazl' + (i + 1) + '.png' };
+        if (p === 1) return { text: 'Puzzle Piece ' + (i + 11) + '!', img: 'pazl' + (i + 11) + '.png' };
+        if (p === 2) return { text: 'Puzzle Piece ' + (i + 20) + '!', img: 'puzl' + (i + 1) + '.png' };
+        if (p === 3) return { text: 'UFO Piece ' + (i + 1) + '!', img: 'puzzle' + (i + 1) + '.png' };
+        if (p === 4) return { text: 'Dragon Piece ' + (i + 1) + '!', img: 'p' + (i + 1) + '.png' };
+        try { return { text: t(PZ_NEW[p + 1].title) + ' ' + (i + 1) + '/16', img: _pzPieceUrl(p + 1, i) }; } catch (e) { return null; }
+      }
+    }
+  }
+  return null;
+}
 function giveRandomPuzzlePiece() {
   const now = Date.now();
   const delay = 0;
@@ -26064,9 +26685,8 @@ function giveRandomPuzzlePiece() {
     
     if (missing.length > 0) {
       const idx = missing[Math.floor(Math.random() * missing.length)];
-  d.glitchFragments[idx] = true;
-  showToast(`🌀 Glitch Fragment ${idx + 1}/3 obtained!`);
-  _lastGlitchFragmentIdx = idx;
+      d.puzzles[idx] = 1;
+      showToast(`Puzzle piece ${idx + 1} obtained!`);
     } else {
       // Все собраны — убираем награду, просто пишем текст
       showToast(t('all_puzzles_owned'));
@@ -26609,6 +27229,16 @@ const WHEEL_SEGMENTS = [
   { label: 'DogeToken',    color: '#92400e', textColor: '#fde68a', chance: 2,  icon: 'doge.png'   },
 ];
 
+const _WHEEL_DOGE_SEG = { label: 'DogeToken',    color: '#92400e', textColor: '#fde68a', chance: 2,  icon: 'doge.png'   };
+const _WHEEL_SANTA_SEG = { label: 'Santa Claus', color: '#7f1d1d', textColor: '#fecaca', chance: 2,  icon: 'santa.png'  };
+// когда DogeToken уже выбит, на его место встаёт Санта Клаус (2%)
+function _wheelSyncSantaSeg() {
+  try {
+    const i = WHEEL_SEGMENTS.length - 1;
+    const want = (d && d.skins && d.skins.doge) ? _WHEEL_SANTA_SEG : _WHEEL_DOGE_SEG;
+    if (WHEEL_SEGMENTS[i] !== want) WHEEL_SEGMENTS[i] = want;
+  } catch (e) {}
+}
 const WHEEL_COOLDOWN_HOURS = 50;
 const WHEEL_MAX_SPINS = 1;
 const WHEEL_MIN_RATE = 400; // min KSPT/h to use wheel
@@ -26623,6 +27253,7 @@ function getWheelPrice() {
 }
 
 function updateFortuneWheelCard() {
+  _wheelSyncSantaSeg();
   const rate = getHourlyRate();
   const priceEl = document.getElementById('fortuneWheelPrice');
   const coolEl = document.getElementById('fortuneWheelCooldownInfo');
@@ -26804,6 +27435,7 @@ function drawWheel(angle, targetCanvas) {
 }
 
 function openFortuneWheel() {
+  _wheelSyncSantaSeg();
   const rate = getHourlyRate();
   const _hasBonus = ((d.fortuneWheel && d.fortuneWheel.bonusSpins) || 0) > 0;
   if (rate < WHEEL_MIN_RATE && !_hasBonus) {
@@ -26830,6 +27462,7 @@ function openFortuneWheel() {
 }
 
 function openWheelOdds() {
+  _wheelSyncSantaSeg();
   const modal = document.getElementById('wheelOddsModal');
   const content = document.getElementById('wheelOddsContent');
   if (!modal || !content) return;
@@ -27033,6 +27666,16 @@ function getPlayerRank(rate, customRank, isBanned) {
     'Celestial':   { color: '#40c4ff', glow: '#80d8ff', border: '#40c4ff' },
     'Eternal':     { color: '#e040fb', glow: '#ff80ff', border: '#e040fb' },
     '∞':           { color: '#ffffff', glow: '#ffffff', border: '#ffffff' },
+    'Immortal': { color: '#ff8a80', glow: '#ff8a80', border: '#ff8a80' },
+    'Mythic': { color: '#ffab40', glow: '#ffab40', border: '#ffab40' },
+    'Astral': { color: '#b388ff', glow: '#b388ff', border: '#b388ff' },
+    'Cosmic': { color: '#82b1ff', glow: '#82b1ff', border: '#82b1ff' },
+    'Galactic': { color: '#84ffff', glow: '#84ffff', border: '#84ffff' },
+    'Universe': { color: '#ccff90', glow: '#ccff90', border: '#ccff90' },
+    'Omnipotent': { color: '#ff80ab', glow: '#ff80ab', border: '#ff80ab' },
+    'Primordial': { color: '#ffe57f', glow: '#ffe57f', border: '#ffe57f' },
+    'Absolute': { color: '#f4ff81', glow: '#f4ff81', border: '#f4ff81' },
+    'Singularity': { color: '#ffffff', glow: '#ffffff', border: '#ffffff' },
     'GreatMaster': { color: '#e040fb', glow: '#e040fb', border: '#e040fb' },
     'Admin':       { color: '#ff4081', glow: '#ff4081', border: '#ff4081' },
     'VIP':         { color: '#69f0ae', glow: '#69f0ae', border: '#69f0ae' },
@@ -27044,6 +27687,16 @@ function getPlayerRank(rate, customRank, isBanned) {
   };
   if (customRank && custom[customRank]) return { label: customRank, ...custom[customRank] };
   // Авто по рейту
+  if (rate >= 10000) return { label: 'Singularity', color: '#ffffff', glow: '#ffffff', border: '#ffffff' };
+  if (rate >= 9500) return { label: 'Absolute', color: '#f4ff81', glow: '#f4ff81', border: '#f4ff81' };
+  if (rate >= 9000) return { label: 'Primordial', color: '#ffe57f', glow: '#ffe57f', border: '#ffe57f' };
+  if (rate >= 8500) return { label: 'Omnipotent', color: '#ff80ab', glow: '#ff80ab', border: '#ff80ab' };
+  if (rate >= 8000) return { label: 'Universe', color: '#ccff90', glow: '#ccff90', border: '#ccff90' };
+  if (rate >= 7500) return { label: 'Galactic', color: '#84ffff', glow: '#84ffff', border: '#84ffff' };
+  if (rate >= 7000) return { label: 'Cosmic', color: '#82b1ff', glow: '#82b1ff', border: '#82b1ff' };
+  if (rate >= 6500) return { label: 'Astral', color: '#b388ff', glow: '#b388ff', border: '#b388ff' };
+  if (rate >= 6000) return { label: 'Mythic', color: '#ffab40', glow: '#ffab40', border: '#ffab40' };
+  if (rate >= 5500) return { label: 'Immortal', color: '#ff8a80', glow: '#ff8a80', border: '#ff8a80' };
   if (rate >= 5000) return { label: '∞',           color: '#ffffff', glow: '#ffffff', border: '#ffffff' };
   if (rate >= 4500) return { label: 'Eternal',     color: '#e040fb', glow: '#ff80ff', border: '#e040fb' };
   if (rate >= 4000) return { label: 'Celestial',   color: '#40c4ff', glow: '#80d8ff', border: '#40c4ff' };
@@ -27290,6 +27943,7 @@ function getWheelWinner(finalAngle) {
 }
 
 function pickWeightedSegmentAngle() {
+  _wheelSyncSantaSeg();
   const total = WHEEL_SEGMENTS.reduce((s, seg) => s + seg.chance, 0);
   let roll = Math.random() * total;
   let chosenIdx = 0;
@@ -27503,6 +28157,7 @@ function applyWheelReward(seg) {
       playWheelWin();
       break;
 
+    case 'DogeToken':
     case 'DogeToken 🐶':
       if (!d.skins) d.skins = {};
       if (!d.skins['doge']) {
@@ -27517,6 +28172,24 @@ function applyWheelReward(seg) {
         if (typeof grantPassXP === 'function') grantPassXP(PASS_XP_DUP_WHEEL);
       }
       if (resultEl) resultEl.style.color = '#fde68a';
+      playWheelWin();
+      break;
+
+    case 'Santa Claus':
+      if (!d.skins) d.skins = {};
+      if (!d.skins['santa']) {
+        d.skins['santa'] = 1;
+        resultText = '🎅 Santa Claus skin UNLOCKED!';
+        const card = document.getElementById('skinCardSanta');
+        if (card) card.style.display = 'block';
+        if (typeof updateSkinButtons === 'function') updateSkinButtons();
+      } else {
+        const bonus = Math.round(rate * 10 / 100) * 100;
+        d.tokens += bonus;
+        resultText = `🎅 Santa Claus (already owned) → +${formatNumber(bonus)} KSPT`;
+        if (typeof grantPassXP === 'function') grantPassXP(PASS_XP_DUP_WHEEL);
+      }
+      if (resultEl) resultEl.style.color = '#fecaca';
       playWheelWin();
       break;
   }
@@ -29064,6 +29737,8 @@ function _startSafeOpening(type) {
   const img   = document.getElementById('safeOpenImg');
   const hint  = document.getElementById('safeOpenHint');
 
+  // окно сейфа лежит внутри вкладки «Ивент»: переносим в body, чтобы оно показывалось на любом экране
+  ['safeRewardsCounter', 'safeOpenModal'].forEach(id => { const e = document.getElementById(id); if (e && e.parentNode !== document.body) document.body.appendChild(e); });
   img.src = imgs[type];
   hint.textContent = 'Tap to open! (0/5)';
   modal.style.display = 'flex';
@@ -29114,9 +29789,10 @@ function _deliverSafeRewards(type) {
   // Применяем всё сразу
   rewards.forEach(r => r.apply(r));
 
-  // Записываем cooldown
+  // Записываем cooldown (бонусный сейф от админа/Санты кулдаун не трогает)
   if (!d.safe) d.safe = {};
-  d.safe.lastOpen = Date.now();
+  if (window._safeBonusPrevCd !== undefined) { d.safe.lastOpen = window._safeBonusPrevCd; window._safeBonusPrevCd = undefined; }
+  else d.safe.lastOpen = Date.now();
   save();
 
   // Показываем награды по очереди через rewardPopup
@@ -30523,7 +31199,7 @@ function renderProfileTab() {
 }
 
 // Скины которые считаются секретными по смыслу (не продаются, находятся особым способом)
-const SECRET_SKIN_IDS = new Set(['doge','kostia','metka','seri','artem','mystic','capsule','siulai','gkspt','cyber_android','dirty','crypto_heart','corrupted','failed','goldensafe','bhole','toilet','capsulememe','ufo','dragon','eggi','viking', 'diamond_kspt','precious_coin','mops','bulldog','michabottle']);
+const SECRET_SKIN_IDS = new Set(['doge','kostia','metka','seri','artem','mystic','capsule','siulai','gkspt','cyber_android','dirty','crypto_heart','corrupted','failed','goldensafe','bhole','toilet','capsulememe','ufo','dragon','eggi','viking','christmaskspt','snowcoin','santa', 'diamond_kspt','precious_coin','mops','bulldog','michabottle']);
 const FUSE_SKIN_IDS = ['iabloko','mak','conf','gir','eka','mil','tel','dvd','pop','zem','zam','shar','ogo','kak','sve','glaz','roz','ras','mat','tro'];
 const FUSE_RARITY = {
   iabloko:'common', mak:'common', conf:'common', gir:'common', eka:'common',
@@ -31135,7 +31811,7 @@ function _showPublicProfile(uid, p) {
   if (!m) {
     m = document.createElement('div');
     m.id = 'publicProfileModal';
-    m.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;overflow-y:auto;padding:20px;box-sizing:border-box;';
+    m.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.8);align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px;box-sizing:border-box;';
     m.onclick = e => { if(e.target===m) m.style.display='none'; };
     document.body.appendChild(m);
   }
@@ -31144,7 +31820,9 @@ function _showPublicProfile(uid, p) {
   _friendTokensCache[uid] = p.myTokens || [];
 
   m.innerHTML = `
-    <div style="background:#111;border-radius:18px;padding:20px;width:100%;max-width:360px;border:1px solid #333;position:relative;">
+    <button onclick="document.getElementById('publicProfileModal').style.display='none'"
+      style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:2;background:rgba(0,0,0,0.65);border:1px solid #555;color:#fff;font-size:18px;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>
+    <div style="background:#111;border-radius:18px;padding:20px;width:100%;max-width:360px;border:1px solid #333;position:relative;margin:auto;">
       <button onclick="document.getElementById('publicProfileModal').style.display='none'"
         style="position:absolute;top:10px;right:10px;background:rgba(255,255,255,0.08);border:none;color:#aaa;font-size:16px;width:28px;height:28px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>
 
@@ -34571,6 +35249,8 @@ document.addEventListener('DOMContentLoaded', function () {
           <option value="safe">Safe Purchase</option>
            <option value="fuseFusing">Skip Fuse</option>
           <option value="petIncubation">Pet Incubation</option>
+          <option value="plinko">Plinko tries</option>
+          <option value="war">Country war (arrive now)</option>
           <option value="expedition">Country Expedition / Bridge</option>
           <option value="all">ALL Cooldowns</option>
         </select>
@@ -34669,6 +35349,10 @@ document.addEventListener('DOMContentLoaded', function () {
             <option value="fakecapsule">Fake Capsule</option>
             <option value="emojitap">Emoji Tap</option>
             <option value="michabottle">Micha Bottle</option>
+            <option value="christmaskspt">Christmas KSPT</option>
+            <option value="snowcoin">Snowman Coin</option>
+            <option value="santa">Santa Claus</option>
+          <option value="viking">Viking</option>
           </optgroup>
           <optgroup label="─── Fuse Skins ───">
             <option value="iabloko">Apple Coin</option>
@@ -35228,7 +35912,45 @@ document.addEventListener('DOMContentLoaded', function () {
           <option value="precious_coin">Precious Coin</option>
           <option value="mops">Pug</option>
           <option value="bulldog">Bulldog</option>
-        </select>
+          <option value="kostia">Kostia</option>
+          <option value="metka">Metka</option>
+          <option value="seri">Seri</option>
+          <option value="artem">Artem</option>
+          <option value="gkspt">Gold KSPT</option>
+          <option value="cyber_android">Cyber Android</option>
+          <option value="dirty">Dirty</option>
+          <option value="crypto_heart">Crypto Heart</option>
+          <option value="tetris">Tetris</option>
+          <option value="joystick">Joystick</option>
+          <option value="snake">Snake</option>
+          <option value="fakecapsule">Fake Capsule</option>
+          <option value="emojitap">Emoji Tap</option>
+          <option value="michabottle">Micha Bottle</option>
+          <option value="christmaskspt">Christmas KSPT</option>
+          <option value="snowcoin">Snowman Coin</option>
+          <option value="santa">Santa Claus</option>
+          <option value="viking">Viking</option>
+          <option value="iabloko">Apple Coin</option>
+          <option value="mak">Macadamia Nut</option>
+          <option value="conf">K-Candy</option>
+          <option value="gir">Kettlebell</option>
+          <option value="eka">EK Coin</option>
+          <option value="mil">Soap Token</option>
+          <option value="tel">Old TV</option>
+          <option value="dvd">DVD KSPT</option>
+          <option value="pop">Popcorn</option>
+          <option value="zem">Earth Coin</option>
+          <option value="zam">Hidden Lock</option>
+          <option value="shar">Air Balloon</option>
+          <option value="ogo">Surprise</option>
+          <option value="kak">Mexican Cactus</option>
+          <option value="sve">Wax Candle</option>
+          <option value="glaz">Surveillance Eye</option>
+          <option value="roz">Rose</option>
+          <option value="ras">Potted Mutation</option>
+          <option value="mat">Game Matter</option>
+          <option value="tro">Trojan Horse</option>
+</select>
         <button class="ap-btn ap-btn-green ap-btn-sm" onclick="adminModGiveSkin()">+ Give</button>
         <button class="ap-btn ap-btn-red ap-btn-sm" onclick="adminModTakeSkin()">− Take</button>
       </div>
@@ -35728,6 +36450,33 @@ document.addEventListener('DOMContentLoaded', function () {
       <button class="ap-btn ap-btn-purple" style="width:100%;" onclick="adminGiveSnowmanNow()">⛄ Give Snowman now (no event)</button>
     </div>
 
+    <!-- Santa's gifts -->
+    <div class="ap-card" style="border-color:#c62828;">
+      <h3 style="color:#ff8a80;">🎅 Santa's Gifts</h3>
+      <p style="color:#9fa8da;font-size:11px;margin:0 0 8px;">Fill the bag, then send Santa. He walks in, shows the gifts, leaves, and players receive them one by one.</p>
+      <div class="ap-row" style="gap:6px;margin-bottom:6px;">
+        <select id="apSantaCat" class="ap-select" style="flex:1;" onchange="santaCatChange()">
+          <option value="skin">🎨 Skin</option><option value="kspt">💰 KSPT (hours of income)</option><option value="ek">💎 EK</option><option value="key">🔑 Key</option><option value="box">📦 Box / Safe</option><option value="gift">💌 Gift box (with note)</option>
+        </select>
+      </div>
+      <div class="ap-row" style="gap:6px;margin-bottom:6px;">
+        <select id="apSantaItem" class="ap-select" style="flex:1;"></select>
+        <input id="apSantaCount" type="number" class="ap-input" value="1" min="1" style="width:70px;" placeholder="Qty">
+      </div>
+      <div id="apSantaNoteWrap" style="display:none;margin-bottom:6px;">
+        <textarea id="apSantaNote" class="ap-input" rows="2" maxlength="300" placeholder="Message from Santa" style="width:100%;box-sizing:border-box;margin-bottom:4px;"></textarea>
+        <input id="apSantaEmoji" class="ap-input" value="🎅" maxlength="4" style="width:70px;" placeholder="Emoji">
+      </div>
+      <button class="ap-btn ap-btn-green" style="width:100%;margin-bottom:8px;" onclick="santaAddItem()">➕ Add to bag</button>
+      <div id="apSantaBag" style="max-height:200px;overflow:auto;font-size:12px;margin-bottom:8px;"></div>
+      <div class="ap-row" style="gap:8px;margin-bottom:8px;">
+        <span class="ap-label">Who</span>
+        <select id="apSantaWho" class="ap-select" style="flex:1;"><option value="all">All players</option><option value="online">Online only</option></select>
+        <button class="ap-btn ap-btn-red ap-btn-sm" onclick="santaClearBag()">Clear</button>
+      </div>
+      <button class="ap-btn ap-btn-purple" style="width:100%;" onclick="adminSendSanta()">🎅 Send Santa</button>
+    </div>
+
     <!-- Error log -->
     <div class="ap-card" style="border-color:#7f1d1d;">
       <h3 style="color:#ef9a9a;">🐞 Error Log (<span id="apErrCount">0</span>)</h3>
@@ -35780,8 +36529,8 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 
 <!-- ===================== TOKEN DETAIL MODAL ===================== -->
-<div id="tokenDetailModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;overflow-y:auto;padding:20px;box-sizing:border-box;">
-  <div style="background:#111;border-radius:18px;padding:20px;width:100%;max-width:360px;border:1px solid #333;position:relative;">
+<div id="tokenDetailModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.8);align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px;box-sizing:border-box;">
+  <div style="background:#111;border-radius:18px;padding:20px;width:100%;max-width:360px;border:1px solid #333;position:relative;margin:auto;">
     <button onclick="document.getElementById('tokenDetailModal').style.display='none'" style="position:absolute;top:10px;right:10px;background:rgba(255,255,255,0.08);border:none;color:#aaa;font-size:16px;width:28px;height:28px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>
     <div id="tokenDetailContent"></div>
   </div>

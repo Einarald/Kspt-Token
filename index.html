@@ -9507,10 +9507,16 @@ function _openMiliBox() {
       break;
     case 'tapEmote':
       if (!d.tapEmote) d.tapEmote = { enabled: false, emote: 'milo' };
-      d.tapEmote.emote = reward.id;
       if (!d.unlockedEmotes) d.unlockedEmotes = [];
-      if (!d.unlockedEmotes.includes(reward.id)) d.unlockedEmotes.push(reward.id);
-      rewardText = reward.name + ' unlocked!';
+      if (!d.unlockedEmotes.includes(reward.id)) {
+        d.unlockedEmotes.push(reward.id);
+        d.tapEmote.emote = reward.id;
+        rewardText = reward.name + ' unlocked!';
+      } else {
+        const _xp = _dupCompXP('emote');
+        rewardText = '+' + _xp + ' XP (Tap animation already owned)!';
+        rewardImg = 'kpass.png';
+      }
       break;
   }
   save();
@@ -9656,7 +9662,7 @@ async function _openXmasGift() {
         if (!d.tapEmote) d.tapEmote = { enabled: false, emote: r.id };
         d.tapEmote.emote = r.id;
         text = t('xg_emote');
-      } else dup();
+      } else { const _xp = _dupCompXP('emote'); text = '+' + _xp + ' XP (Tap animation already owned)!'; img = 'kpass.png'; }
       break;
   }
   save();
@@ -9784,7 +9790,7 @@ function _openSnowman() {
         d.unlockedEmotes.push(r.id);
         if (!d.tapEmote) d.tapEmote = { enabled: false, emote: r.id };
         d.tapEmote.emote = r.id; text = t('sn_emote');
-      } else dup();
+      } else { const _xp = _dupCompXP('emote'); text = '+' + _xp + ' XP (Tap animation already owned)!'; img = 'kpass.png'; }
       break;
     case 'skin':
       if (!d.skins) d.skins = {};
@@ -10373,7 +10379,7 @@ function _openChessBox() {
         d.unlockedEmotes.push(r.id);
         if (!d.tapEmote) d.tapEmote = { enabled: false, emote: r.id };
         d.tapEmote.emote = r.id; text = t('ch_emote');
-      } else dup();
+      } else { const _xp = _dupCompXP('emote'); text = '+' + _xp + ' XP (Tap animation already owned)!'; img = 'kpass.png'; }
       break;
   }
   save();
@@ -19197,6 +19203,7 @@ async function cnOnOpen() {
   cnTick = setInterval(cnOnTick, 1000);
   cnCheckExpedition();
   cnCheckWar();
+  cnCheckRebuild();
 }
 function cnOnTick() {
   const el = document.getElementById('countries');
@@ -19204,6 +19211,7 @@ function cnOnTick() {
   const m = cnMine();
   try { cnUpdateWarBar(); } catch (e) {}
   if (m && m.war && m.war.endTs <= Date.now()) cnCheckWar();
+  try { cnCheckRebuild(); document.querySelectorAll('.cnRbT').forEach(e => { e.textContent = cnFmtTime(Number(e.dataset.end) - Date.now()); }); } catch (e) {}
   if (m && m.exp) {
     if (m.exp.endTs <= Date.now()) cnCheckExpedition();
     else { const t = document.getElementById('cnExpTimer'); if (t) t.textContent = cnFmtTime(m.exp.endTs - Date.now()); }
@@ -19365,16 +19373,27 @@ function cnDraw() {
   }
   // settlements
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let ruinSeen = false;
   for (const tw of M.towns) {
     if (tw.x < x0 - 1 || tw.x > x1 + 1 || tw.y < y0 - 1 || tw.y > y1 + 1) continue;
     const cx = vx + (tw.x + .5) * z, cy = vy + (tw.y + .5) * z;
+    const ruin = cnIsRuin(tw.x, tw.y);
+    if (ruin) ruinSeen = true;
     if (z < 10) {
-      ctx.fillStyle = cnIsRuin(tw.x, tw.y) ? '#ff5252' : '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+      ctx.fillStyle = ruin ? '#7a7a7a' : '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
       const r = Math.max(2, z * .38); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.3); ctx.fill(); ctx.stroke();
+      if (ruin) { const fl = .5 + .5 * Math.sin(Date.now() / 160 + tw.x * 3 + tw.y); ctx.fillStyle = fl > .5 ? '#ff9800' : '#ff5252'; ctx.beginPath(); ctx.arc(cx, cy - r * .2, Math.max(1, r * (.35 + .25 * fl)), 0, 6.3); ctx.fill(); }
+    } else if (ruin) {
+      const fl = Math.sin(Date.now() / 150 + tw.x * 3 + tw.y), sz = z * .8;
+      ctx.fillStyle = 'rgba(70,70,70,.85)'; ctx.strokeStyle = '#222'; ctx.lineWidth = 1;
+      ctx.fillRect(cx - sz / 2, cy - sz / 2 + z * .06, sz, sz * .8); ctx.strokeRect(cx - sz / 2, cy - sz / 2 + z * .06, sz, sz * .8);
+      ctx.font = Math.round(z * (.6 + .08 * fl)) + 'px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('🔥', cx + fl * z * .03, cy - z * .06);
+      if (cnRebuildInfo(tw.x, tw.y)) { ctx.font = Math.round(z * .4) + 'px sans-serif'; ctx.fillText('🔨', cx + z * .3, cy + z * .3); }
     } else {
-      ctx.font = Math.round(z * .85) + 'px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(cnIsRuin(tw.x, tw.y) ? '💥' : '🏘', cx, cy + 1);
+      ctx.font = Math.round(z * .85) + 'px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('🏘', cx, cy + 1);
     }
   }
+  if (ruinSeen && !cnRuinAnim && (document.getElementById('countries') || {}).classList && document.getElementById('countries').classList.contains('active')) { cnRuinAnim = setTimeout(() => { cnRuinAnim = 0; cnQueueDraw(); }, 130); }
   // capitals, flags, names
   for (const uid in cnCountries) {
     const c = cnCountries[uid]; if (!c.capital) continue;
@@ -19829,6 +19848,7 @@ function cnRenderSel() {
     html += '<div style="margin-top:8px;"><input id="cnCapInput" class="cnIn" maxlength="20" placeholder="' + cnT('Название столицы', 'Capital name') + '" value="' + cnEsc(tw.name) + '">' +
       '<button class="cnBtn" style="background:#f9a825;color:#000;width:100%;" onclick="cnMoveCapital(' + x + ',' + y + ')">⭐ ' + cnT('Перенести сюда столицу', 'Move capital here') + (fee ? ' (' + fee + ' EK)' : cnT(' (бесплатно)', ' (free)')) + '</button></div>';
   }
+  if (tw && cnIsRuin(x, y)) html += cnRebuildHtml(x, y);
   html += cnAttackHtml(x, y, o, oc) + cnNukeHtml(x, y, o, oc);
   box.style.display = 'block'; box.innerHTML = html;
 }
@@ -19965,6 +19985,7 @@ async function cnAdminRefresh() {
     if (keep && all[keep]) sel.value = keep;
     document.getElementById('apCnCount').textContent = Object.keys(all).length;
     const pz = (await _db.ref('world/warPaused').once('value')).val(), pb = document.getElementById('apCnPause'); if (pb) pb.textContent = pz ? '▶ Resume wars' : '⏸ Pause wars';
+    cnAdminNukeStatus((await _db.ref('world/nukeOffUntil').once('value')).val() || 0);
   } catch (e) { console.error(e); }
 }
 function cnAdminUid() { const v = document.getElementById('apCnSel').value; if (!v) showToast('Select a country'); return v; }
@@ -20382,6 +20403,7 @@ function cnUpdateWarBar() {
     if (u === my) lines.push(['#c62828', '⚔️ ' + cnT('Война против ', 'War against ') + cnEsc(w.defName || '?') + ' · ' + cnT('битва через ', 'battle in ') + cnFmtTime(w.endTs - now)]);
     else if (w.def === my) lines.push(['#e65100', '⚠️ ' + cnEsc(c.name) + ' ' + cnT('атакует тебя! Прибытие через ', 'is attacking you! Arrival in ') + cnFmtTime(w.endTs - now)]);
   }
+  { const mm = cnCountries[my]; if (mm && mm.rb && mm.rb.endTs > now) lines.push(['#2e7d32', '🔨 ' + cnT('Восстановление города · ', 'Restoring a town · ') + cnFmtTime(mm.rb.endTs - now)]); }
   if (!lines.length) { bar.style.display = 'none'; return; }
   bar.style.display = 'flex';
   bar.innerHTML = lines.map(l => '<div style="background:' + l[0] + 'e6;color:#fff;font-weight:700;font-size:12px;padding:6px 10px;border-radius:10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.4);">' + l[1] + '</div>').join('');
@@ -20423,6 +20445,21 @@ async function cnAdminShield() {
   if (!_isAdminUser()) return; const uid = cnAdminUid(); if (!uid) return;
   await _db.ref('countries/' + uid + '/shieldUntil').set(0); showToast('🛡 Shield removed');
 }
+function cnAdminNukeStatus(until) {
+  const el = document.getElementById('apCnNukeSt'); if (!el) return;
+  el.textContent = until && until > Date.now() ? '☢️ Nukes disabled until ' + new Date(until).toLocaleString() : '☢️ Nukes: enabled';
+}
+async function cnAdminNukeOff() {
+  if (!_isAdminUser()) return;
+  const ms = +document.getElementById('apCnNukeDur').value || 60000, until = Date.now() + ms;
+  await _db.ref('world/nukeOffUntil').set(until);
+  cnAdminNukeStatus(until); showToast('☢️ Nukes disabled');
+}
+async function cnAdminNukeOn() {
+  if (!_isAdminUser()) return;
+  await _db.ref('world/nukeOffUntil').remove();
+  cnAdminNukeStatus(0); showToast('☢️ Nukes enabled');
+}
 async function cnAdminPause() {
   if (!_isAdminUser()) return;
   const cur = (await _db.ref('world/warPaused').once('value')).val();
@@ -20452,6 +20489,7 @@ async function cnSetBan(uid, until, kind) {
 function cnInitEco() {
   if (cnEcoListening || !window._firebaseReady) return; cnEcoListening = true;
   _db.ref('world/ruins').on('value', s => { cnRuins = s.val() || {}; cnQueueDraw(); cnQueuePanels(); });
+  _db.ref('world/rebuilding').on('value', s => { cnRebuilding = s.val() || {}; cnQueueDraw(); cnQueuePanels(); });
   _db.ref('countryBan/' + cnUid()).on('value', s => { cnBan = s.val(); cnQueuePanels(); });
 }
 
@@ -20518,11 +20556,95 @@ function cnOpenPending() {
 
 /* ---------- nuke ---------- */
 function cnNukeCost() { return Math.ceil(Math.max(CN_NUKE_MIN, CN_NUKE_HOURS * cnRate())); }
+function _cnNukeWatch() {
+  if (window._cnNukeW || !window._firebaseReady) return;
+  window._cnNukeW = true;
+  try { _db.ref('world/nukeOffUntil').on('value', s => { window._cnNukeOff = s.val() || 0; }); } catch (e) { window._cnNukeW = false; }
+}
+/* ---------- rebuilding ruined towns ---------- */
+const CN_REBUILD_MS = 18 * 3600000, CN_REBUILD_HOURS = 10;
+let cnRebuilding = {}, cnRbBusy = false, cnRuinAnim = 0;
+function cnRebuildCost() { return Math.max(1, Math.ceil(CN_REBUILD_HOURS * cnRate())); }
+function cnRebuildInfo(x, y) { const r = cnRebuilding[x + '_' + y]; return r && r.endTs > Date.now() ? r : null; }
+function cnRebuildHtml(x, y) {
+  if (!cnIsRuin(x, y)) return '';
+  const mine = cnMine(), now = Date.now(), r = cnRebuildInfo(x, y), cost = cnRebuildCost();
+  let html = '<div style="margin-top:8px;border-top:1px dashed #555;padding-top:8px;"><div style="font-size:12px;color:#bbb;">🔥 ' + cnT('Город разрушен и горит. Восстановить может любой игрок — это не мешает экспедициям и мостам.', 'This town is ruined and burning. Anyone can restore it — it does not block expeditions or bridges.') + '</div>';
+  if (r) {
+    const own = r.u === cnUid();
+    html += '<div style="font-size:12px;color:#69f0ae;margin-top:6px;font-weight:700;">🔨 ' + (own ? cnT('Ты восстанавливаешь город', 'You are restoring this town') : cnT('Город уже восстанавливают', 'Someone is already restoring it')) + ' · <span class="cnRbT" data-end="' + r.endTs + '">' + cnFmtTime(r.endTs - now) + '</span></div>';
+  } else if (!mine) html += '<div style="font-size:12px;color:#ff8a80;margin-top:6px;">' + cnT('Нужна своя страна, чтобы восстанавливать города', 'You need a country to restore towns') + '</div>';
+  else if (mine.rb && mine.rb.endTs > now) html += '<div style="font-size:12px;color:#ffd180;margin-top:6px;">🔨 ' + cnT('Ты уже восстанавливаешь другой город · ещё ', 'You are already restoring another town · ') + '<span class="cnRbT" data-end="' + mine.rb.endTs + '">' + cnFmtTime(mine.rb.endTs - now) + '</span></div>';
+  else if (d.tokens < cost) html += '<div style="font-size:12px;color:#ff8a80;margin-top:6px;">' + cnT('Не хватает KSPT: нужно ', 'Not enough KSPT: need ') + formatNumber(cost, 0) + '</div>';
+  else html += '<button class="cnBtn" style="background:#2e7d32;width:100%;margin-top:6px;" onclick="if(confirm(cnT(\'Начать восстановление города?\',\'Start restoring this town?\')))cnRebuild(' + x + ',' + y + ')">🔨 ' + cnT('Восстановить', 'Restore') + ' · ' + formatNumber(cost, 0) + ' KSPT · 18' + cnT('ч', 'h') + '</button>';
+  return html + '</div>';
+}
+async function cnRebuild(x, y) {
+  if (cnRbBusy) return; cnRbBusy = true;
+  const k = x + '_' + y; let locked = false, charged = 0;
+  try {
+    const uid = cnUid(), mine = cnMine(), now = Date.now();
+    if (!mine) { showToast(cnT('Нужна своя страна', 'You need a country')); return; }
+    if (mine.rb && mine.rb.endTs > now) { showToast(cnT('Ты уже восстанавливаешь город', 'You are already restoring a town')); return; }
+    const cost = cnRebuildCost();
+    if (d.tokens < cost) { showToast(cnT('Не хватает KSPT', 'Not enough KSPT')); return; }
+    const rs = await _db.ref('world/ruins/' + k).once('value');
+    if (!(rs.val() > Date.now())) { showToast(cnT('Этот город уже не в руинах', 'This town is no longer in ruins')); return; }
+    const endTs = Date.now() + CN_REBUILD_MS;
+    const lk = await _db.ref('world/rebuilding/' + k).transaction(cur => (cur && cur.endTs > Date.now()) ? undefined : { u: uid, endTs });
+    if (!lk.committed) { showToast(cnT('Его уже восстанавливает другой игрок', 'Another player is already restoring it')); return; }
+    locked = true;
+    d.tokens -= cost; charged = cost; save(); if (typeof ui === 'function') ui();
+    await _db.ref('countries/' + uid + '/rb').set({ x, y, startTs: Date.now(), endTs });
+    locked = false; charged = 0;
+    showToast('🔨 ' + cnT('Восстановление началось: 18 часов', 'Restoration started: 18 hours'));
+  } catch (e) {
+    console.error('rebuild', e);
+    if (charged) { d.tokens += charged; save(); if (typeof ui === 'function') ui(); }
+    if (locked) { try { await _db.ref('world/rebuilding/' + k).remove(); } catch (e2) {} }
+    showToast(cnT('Ошибка, попробуй ещё раз', 'Error, try again'));
+  } finally { cnRbBusy = false; }
+  cnQueuePanels(); cnQueueDraw();
+}
+async function cnCheckRebuild() {
+  if (cnRbBusy || !window._firebaseReady) return;
+  const now = Date.now(), my = cnUid(), m = cnMine();
+  const mineDone = !!(m && m.rb && m.rb.endTs <= now);
+  const mineKey = mineDone ? m.rb.x + '_' + m.rb.y : null;
+  const todo = Object.keys(cnRebuilding).filter(k => cnRebuilding[k] && cnRebuilding[k].endTs <= now && k !== mineKey);
+  if (!todo.length && !mineDone) return;
+  cnRbBusy = true;
+  try {
+    for (const k of todo) {
+      let taken = null;
+      const r = await _db.ref('world/rebuilding/' + k).transaction(cur => { if (cur && cur.endTs <= Date.now()) { taken = cur; return null; } return undefined; });
+      if (r.committed && taken) {
+        await _db.ref('world/ruins/' + k).remove();
+        if (taken.u === my) showToast('🏘 ' + cnT('Город восстановлен!', 'Town restored!'));
+        else cnLogPush(taken.u, '🏘 Город восстановлен!', '🏘 Town restored!', true).catch(() => {});
+      }
+    }
+    if (mineDone) {
+      let taken = null;
+      const r = await _db.ref('countries/' + my + '/rb').transaction(cur => { if (cur && cur.endTs <= Date.now()) { taken = cur; return null; } return undefined; });
+      if (r.committed && taken) {
+        const k = taken.x + '_' + taken.y;
+        await _db.ref('world/ruins/' + k).remove();
+        await _db.ref('world/rebuilding/' + k).transaction(cur => (cur && cur.u === my) ? null : undefined);
+        showToast('🏘 ' + cnT('Город восстановлен!', 'Town restored!'));
+      }
+    }
+  } catch (e) { console.error('rbcheck', e); }
+  cnRbBusy = false;
+  cnQueuePanels(); cnQueueDraw();
+}
 function cnNukeHtml(x, y, o, oc) {
   const mine = cnMine(); if (!mine || !o || o === cnUid() || !oc) return '';
+  _cnNukeWatch();
   const now = Date.now(), cost = cnNukeCost();
   let why = '';
-  if (cnShieldUntil(oc) > now) why = '🛡 ' + cnT('У цели щит ещё ', 'Target is shielded for ') + cnFmtTime(cnShieldUntil(oc) - now);
+  if ((window._cnNukeOff || 0) > now) why = '☢️ ' + cnT('Ядерные удары отключены ещё ', 'Nukes are disabled for ') + cnFmtTime(window._cnNukeOff - now);
+  else if (cnShieldUntil(oc) > now) why = '🛡 ' + cnT('У цели щит ещё ', 'Target is shielded for ') + cnFmtTime(cnShieldUntil(oc) - now);
   else if ((mine.lastNuke || 0) + CN_NUKE_CD > now) why = '☢️ ' + cnT('Ядерка перезаряжается ', 'Nuke recharging ') + cnFmtTime((mine.lastNuke || 0) + CN_NUKE_CD - now);
   else if (d.tokens < cost) why = cnT('Не хватает KSPT для ядерки', 'Not enough KSPT for a nuke');
   let html = '<details style="margin-top:8px;border-top:1px dashed #5d2a2a;padding-top:8px;"><summary style="cursor:pointer;font-size:12px;color:#ce93d8;font-weight:700;">☢️ ' + cnT('Ядерный удар (для крайнего случая)', 'Nuclear strike (last resort)') + '</summary>' +
@@ -20538,6 +20660,8 @@ async function cnNuke(x, y) {
     const [mS, cellS, pauseS] = await Promise.all([_db.ref('countries/' + uid).once('value'), _db.ref('world/cells/' + x + '_' + y).once('value'), _db.ref('world/warPaused').once('value')]);
     const me = mS.val(), def = cellS.val(); if (!me) return;
     if (pauseS.val()) { showToast('⏸ ' + cnT('Войны временно приостановлены', 'Wars are paused')); return; }
+    const offUntil = (await _db.ref('world/nukeOffUntil').once('value')).val() || 0;
+    if (offUntil > Date.now()) { showToast('☢️ ' + cnT('Ядерные удары отключены ещё ', 'Nukes are disabled for ') + cnFmtTime(offUntil - Date.now())); return; }
     if (!def || def === uid) { showToast(cnT('Цель уже не принадлежит врагу', 'Target is no longer enemy-owned')); return; }
     const dC = (await _db.ref('countries/' + def).once('value')).val(); if (!dC) return;
     const now = Date.now(), cost = cnNukeCost();
@@ -20560,7 +20684,7 @@ async function cnNuke(x, y) {
       return (Math.abs(pa[0] - x) + Math.abs(pa[1] - y)) - (Math.abs(pb[0] - x) + Math.abs(pb[1] - y));
     }).slice(0, want).forEach(k => { lost[k] = 1; });
     cnBuildMap().towns.forEach(tw => {
-      if (lost[tw.x + '_' + tw.y] && !cnIsRuin(tw.x, tw.y)) { destroyed++; upd['world/ruins/' + tw.x + '_' + tw.y] = now + CN_RUIN_MS; }
+      if (lost[tw.x + '_' + tw.y] && !cnIsRuin(tw.x, tw.y)) { destroyed++; upd['world/ruins/' + tw.x + '_' + tw.y] = CN_FOREVER; }
     });
     const pctShown = total ? Math.round(want / total * 100) : 0;
     Object.keys(lost).forEach(k => { upd['world/cells/' + k] = null; });
@@ -24707,10 +24831,9 @@ function openNoobBox() {
             rewardText = `Puzzle Piece ${idx+11} obtained!`;
             rewardImg = `pazl${idx+11}.png`;
           } else {
-            d.tokens += 50;
-            rewardText = "+50 KSPT (All puzzle pieces owned)!";
-            rewardImg = "kspt.png";
-            grantPassXP(PASS_XP_DUP_NOOBBOX);
+            { const _xp = _dupCompXP('puzzle');
+            rewardText = "+" + _xp + " XP (All puzzle pieces owned)!";
+            rewardImg = "kpass.png"; }
           }
         } else if (!d.puzzle3Done) {
           const missing3 = [];
@@ -25034,10 +25157,9 @@ function openCapsule() {
             rewardText = `${reward.name} unlocked!`;
           } else {
             // Already owned, give KSPT instead
-            d.tokens += 50;
-            rewardText = "+50 KSPT (Background already owned)!";
-            rewardImg = "kspt.png";
-            grantPassXP(PASS_XP_DUP_CAPSULE);
+            { const _xp = _dupCompXP('bg');
+            rewardText = "+" + _xp + " XP (Background already owned)!";
+            rewardImg = "kpass.png"; }
           }
           break;
           
@@ -25047,10 +25169,9 @@ function openCapsule() {
             rewardText = `${reward.name} unlocked!`;
           } else {
             // Already owned, give KSPT instead
-            d.tokens += 50;
-            rewardText = "+50 KSPT (Skin already owned)!";
-            rewardImg = "kspt.png";
-            grantPassXP(PASS_XP_DUP_CAPSULE);
+            { const _xp = _dupCompXP('skin');
+            rewardText = "+" + _xp + " XP (Skin already owned)!";
+            rewardImg = "kpass.png"; }
           }
           break;
           
@@ -25060,10 +25181,9 @@ function openCapsule() {
             rewardText = `${reward.name} unlocked!`;
           } else {
             // Already owned, give KSPT instead
-            d.tokens += 25;
-            rewardText = "+25 KSPT (Music already owned)!";
-            rewardImg = "kspt.png";
-            grantPassXP(PASS_XP_DUP_CAPSULE);
+            { const _xp = _dupCompXP('music');
+            rewardText = "+" + _xp + " XP (Music already owned)!";
+            rewardImg = "kpass.png"; }
           }
           break;
       }
@@ -25337,10 +25457,9 @@ function openGoldCapsule() {
           d.ownedMusic.push(reward.id);
           rewardText = `${reward.name} unlocked!`;
         } else {
-          d.tokens += 25;
-          rewardText = "+25 KSPT (Music already owned)!";
-          rewardImg = "kspt.png";
-          grantPassXP(PASS_XP_DUP_GOLD);
+          { const _xp = _dupCompXP('music');
+          rewardText = "+" + _xp + " XP (Music already owned)!";
+          rewardImg = "kpass.png"; }
         }
         break;
 
@@ -25350,10 +25469,9 @@ function openGoldCapsule() {
           d.ownedBgs.push(reward.id);
           rewardText = `${reward.name} unlocked!`;
         } else {
-          d.tokens += 50;
-          rewardText = "+50 KSPT (Background already owned)!";
-          rewardImg = "kspt.png";
-          grantPassXP(PASS_XP_DUP_GOLD);
+          { const _xp = _dupCompXP('bg');
+          rewardText = "+" + _xp + " XP (Background already owned)!";
+          rewardImg = "kpass.png"; }
         }
         break;
 
@@ -32364,6 +32482,10 @@ const PASS_XP_DUP_WHEEL     = 70;
 const PASS_XP_DUP_DIAMOND   = 80;
 const PASS_XP_DUP_GOLD      = 90;
 const PASS_XP_DUP_GLITCHBOX = 160;
+// Duplicate compensation in some boxes/capsules: random 10..80 KSPT Pass XP instead of 50 KSPT.
+// XP depends on how valuable the duplicated reward was: skin 80 > tap animation 60 > music 50 > background 30 > puzzle piece 10.
+const DUP_COMP_XP = { skin: 80, emote: 60, music: 50, bg: 30, puzzle: 10 };
+function _dupCompXP(kind) { const xp = DUP_COMP_XP[kind] || 10; grantPassXP(xp); return xp; }
 
 // Endless post-completion bonus track (once level 15 is reached, further XP no
 // longer levels you up — it banks into d.pass.bonusXp and repeatedly buys this
@@ -36645,6 +36767,15 @@ document.addEventListener('DOMContentLoaded', function () {
         <button class="ap-btn ap-btn-blue ap-btn-sm" style="flex:1;" onclick="cnAdminShield()">🛡 Remove shield</button>
         <button id="apCnPause" class="ap-btn ap-btn-blue ap-btn-sm" style="flex:1;" onclick="cnAdminPause()">⏸ Pause wars</button>
       </div>
+      <div class="ap-row" style="gap:8px;margin-bottom:4px;">
+        <select id="apCnNukeDur" class="ap-select" style="flex:1;">
+          <option value="60000">1 minute</option><option value="300000">5 minutes</option><option value="600000">10 minutes</option>
+          <option value="1800000">30 minutes</option><option value="3600000">1 hour</option><option value="86400000">1 day</option><option value="604800000">7 days</option>
+        </select>
+        <button class="ap-btn ap-btn-red ap-btn-sm" style="flex:1;" onclick="cnAdminNukeOff()">☢️ Disable nukes</button>
+        <button class="ap-btn ap-btn-green ap-btn-sm" style="flex:1;" onclick="cnAdminNukeOn()">Enable</button>
+      </div>
+      <div id="apCnNukeSt" style="font-size:12px;color:#9fa8da;margin-bottom:8px;">☢️ Nukes: enabled</div>
       <div class="ap-row" style="gap:8px;">
         <button class="ap-btn ap-btn-blue ap-btn-sm" style="flex:1;" onclick="cnAdminResetFlag()">🏳 Reset flag</button>
         <button class="ap-btn ap-btn-blue ap-btn-sm" style="flex:1;" onclick="cnAdminRename()">✏️ Rename</button>

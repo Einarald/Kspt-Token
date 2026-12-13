@@ -21441,6 +21441,14 @@ async function adminGiveOpeningPlayer() {
   showToast(`🎁 ${type} opening queued`);
 }
 
+async function adminClearOpeningsPlayer() {
+  if (!_isAdminUser()) return;
+  const uid = _adminSelectedUid(); if (!uid) { showToast('Select a player first'); return; }
+  if (!confirm('Clear ALL pending openings for ' + uid + ' and restart their game? Currencies and progress are kept.')) return;
+  await _db.ref(`admin/modActions/${uid}`).set({ action: 'clearOpenings', ts: Date.now() });
+  showToast('🧹 Clear openings sent to ' + uid);
+}
+
 /* ---- MOD: Give Tickets (personal) ---- */
 async function adminGiveTicketsPlayer() {
   if (!_isAdminUser()) return;
@@ -23701,9 +23709,34 @@ function _adminApplySkipCooldown(type) {
 }
 
 /* ---- Apply mod action (personal) ---- */
+/* Wipes every pending opening (boxes, capsules, animations, modals) but keeps all currencies/progress, then reloads. */
+function _clearAllOpeningsLocal() {
+  if (!d) return;
+  const flags = ['noobBox', 'goldCapsule', 'diamondCapsule', 'miliBox', 'chessBox', 'snowman', 'xmasGift', 'bombBox', 'easterEgg', 'giftBox'];
+  flags.forEach(k => {
+    const o = d[k]; if (!o || typeof o !== 'object') return;
+    o.obtained = false; if ('opened' in o) o.opened = false;
+    if ('taps' in o) o.taps = 0; if ('swipes' in o) o.swipes = 0; if ('pending' in o) o.pending = 0;
+  });
+  if (d.keyBox) d.keyBox.taps = 0;
+  if (d.glitchBox) d.glitchBox.taps = 0;
+  d.glitchBoxIsOpening = false; d.glitchRewards = [];
+  d._skipDiamondCount = false; d._diamondNoCd = false;
+  try { capsuleOpening = false; goldCapsuleOpening = false; diamondCapsuleOpening = false; miliBoxOpening = false; xmasGiftOpening = false; noobBoxOpening = false; keyBoxOpening = false; } catch (e) {}
+  try { chessBoxOpening = false; } catch (e) {}
+  try { snowmanOpening = false; } catch (e) {}
+  window._safeCapsuleActive = false; window._safeCapsuleCallback = null; window._safeNoobCallback = null; window._safeBonusPrevCd = undefined;
+  try { save(); } catch (e) {}
+  setTimeout(() => { try { save(); } catch (e) {} location.reload(); }, 1200);
+}
+
 function _adminApplyModAction(v) {
   if (!v || !v.action) return;
   switch(v.action) {
+    case 'clearOpenings':
+      _adminShowOverlay('🧹 Admin cleared all openings — restarting…', '#ffb300', 3000);
+      _clearAllOpeningsLocal();
+      break;
     case 'streakRestore':
     case 'streakSet': {
       if (!d) return;
@@ -36593,6 +36626,10 @@ document.addEventListener('DOMContentLoaded', function () {
       <div id="apGiftLetterMod" style="display:none;margin-top:8px;flex-direction:column;gap:6px;">
         <input id="apGiftEmojiMod" class="ap-input" value="❤️" placeholder="Emoji" style="width:60px;">
         <textarea id="apGiftTextMod" class="ap-input" rows="3" placeholder="Letter text (5-250 chars)..." style="width:100%;resize:none;box-sizing:border-box;"></textarea>
+      </div>
+      <div style="margin-top:10px;border-top:1px dashed rgba(255,255,255,.15);padding-top:8px;">
+        <button class="ap-btn ap-btn-red" style="width:100%;" onclick="adminClearOpeningsPlayer()">🧹 Clear all openings (restart, data kept)</button>
+        <div style="font-size:11px;opacity:.6;margin-top:4px;">Removes every pending box / capsule / animation of the selected player and restarts their game. KSPT, EK, tokens, skins and other progress are kept.</div>
       </div>
     </div>
 

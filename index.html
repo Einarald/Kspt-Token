@@ -11430,11 +11430,86 @@ if (!d.secretSkins) {
   d.secretSkins = defaultData.secretSkins;
 }
 
+/* Huge avatars (e.g. a 2 MB screenshot uploaded as a profile picture) used to be copied into d.friends and made every save
+   multi-megabyte: lag, and localStorage quota errors that silently lost progress. Keep only small data-URIs. */
+const AVATAR_MAX_LEN = 40000;
+function _safeAvatar(a) { return (typeof a === 'string' && a.indexOf('data:') === 0 && a.length > AVATAR_MAX_LEN) ? 'seri.png' : a; }
+window._avCache = window._avCache || {};
+const _avPending = {};
+/* d.friends never stores the picture: it is read from Firebase (leaderboard/{uid}/photoUrl) and cached in memory only. */
+function _sanitizeFriendAvatars() {
+  try {
+    if (d && d.friends) for (const u in d.friends) {
+      const f = d.friends[u]; if (!f || !('avatar' in f)) continue;
+      const a = _safeAvatar(f.avatar);
+      if (typeof a === 'string' && a && a !== 'seri.png' && !window._avCache[u]) window._avCache[u] = a;
+      delete f.avatar;
+    }
+  } catch (e) {}
+}
+function _friendAvatarSrc(uid) {
+  const a = window._avCache[uid];
+  if (a) return a;
+  _fetchFriendAvatar(uid);
+  return 'seri.png';
+}
+function _fetchFriendAvatar(uid) {
+  if (_avPending[uid] || !window._firebaseReady || typeof _db === 'undefined') return;
+  _avPending[uid] = 1;
+  _db.ref('leaderboard/' + uid + '/photoUrl').once('value').then(sn => {
+    let v = sn.val(); v = (typeof v === 'string' && v) ? _safeAvatar(v) : '';
+    if (v && v !== 'seri.png') {
+      window._avCache[uid] = v;
+      document.querySelectorAll('img[data-avuid]').forEach(im => { if (im.dataset.avuid === uid) im.src = v; });
+    }
+  }).catch(() => {}).then(() => { setTimeout(() => { delete _avPending[uid]; }, 60000); });
+}
+function _stripSaveAvatars(o) {
+  try { if (o && o.friends) for (const u in o.friends) if (o.friends[u] && typeof o.friends[u] === 'object') delete o.friends[u].avatar; } catch (e) {}
+  return o;
+}
+function _shrinkDataUrl(url, size, cb) {
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const sc = Math.min(1, size / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+      cb(c.toDataURL('image/jpeg', 0.8));
+    } catch (e) { cb(null); }
+  };
+  img.onerror = () => cb(null);
+  img.src = url;
+}
+function _shrinkStoredAvatars() {
+  ['_kspt_tg_custom_avatar', '_kspt_nonTg_avatar'].forEach(key => {
+    let v = null; try { v = localStorage.getItem(key); } catch (e) {}
+    if (!v || v.indexOf('data:') !== 0 || v.length <= AVATAR_MAX_LEN) return;
+    _shrinkDataUrl(v, 256, small => {
+      try {
+        if (small) localStorage.setItem(key, small); else localStorage.removeItem(key);
+        const uid = (typeof getMyUid === 'function') ? getMyUid() : null;
+        if (small && window._firebaseReady && window._firebaseDB && uid && uid !== 'local') window._firebaseRef(window._firebaseDB, 'leaderboard/' + uid).update({ photoUrl: small });
+      } catch (e) {}
+    });
+  });
+}
+setTimeout(_shrinkStoredAvatars, 2500);
+
 const save = () => {
+  if (window._noSave) return;
   console.debug('save: called at', Date.now());
   try {
     d._savedAt = Date.now();
-    localStorage.setItem("kspt", JSON.stringify(d));
+    _sanitizeFriendAvatars();
+    try { localStorage.setItem("kspt", JSON.stringify(d)); }
+    catch (qe) {
+      // quota exceeded: drop every friend avatar (they are re-fetched) and drop the biggest caches, then retry once
+      if (d.friends) for (const u in d.friends) if (d.friends[u] && typeof d.friends[u].avatar === 'string' && d.friends[u].avatar.indexOf('data:') === 0) d.friends[u].avatar = 'seri.png';
+      try { localStorage.removeItem('kspt_token_image_cache'); } catch (e2) {}
+      localStorage.setItem("kspt", JSON.stringify(d));
+    }
     if (d.market.personalToken) {
       localStorage.setItem('kspt_user_tokens', JSON.stringify(d.market.personalToken));
     }
@@ -11449,11 +11524,12 @@ function getCloudSaveUid() {
 }
 
 function saveToFirebase() {
+  if (window._noSave) return;
   if (!window._firebaseReady) return;
   const uid = getCloudSaveUid();
   if (!uid || uid === 'local' || uid === '') return;
   try {
-    const snapshot = JSON.parse(JSON.stringify(d));
+    const snapshot = _stripSaveAvatars(JSON.parse(JSON.stringify(d)));
     snapshot._savedAt = Date.now();
     try { snapshot._ekshop = JSON.parse(localStorage.getItem('ekshop_owned') || '{}'); } catch(e) { snapshot._ekshop = {}; }
     // Don't save market history to save space
@@ -21631,7 +21707,7 @@ async function adminCopyPlayerSave() {
   if (statusEl) statusEl.textContent = 'Loading save…';
   try {
     const snap = await _db.ref(`cloudSave/${uid}`).once('value');
-    const data = snap.val();
+    const data = _stripSaveAvatars(snap.val());
     if (!data) {
       showToast('❌ No cloud save found for this player');
       if (statusEl) statusEl.textContent = 'No cloud save found for the selected player.';
@@ -21676,6 +21752,44 @@ async function adminPastePlayerSave() {
     console.warn('adminPastePlayerSave error', e);
     showToast('❌ Failed to paste save');
   }
+}
+
+function adminLoadSaveFile() {
+  if (!_isAdminUser()) return;
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const j = JSON.parse(rd.result);
+        const data = _stripSaveAvatars((j && j.data && typeof j.data === 'object') ? j.data : j);
+        if (!data || typeof data !== 'object' || (!('tokens' in data) && !('skins' in data))) { showToast('❌ This is not a KSPT save file'); return; }
+        const m = (j && j.meta) || {};
+        const meta = { uid: String(m.uid || 'file'), name: m.name || f.name, copiedAt: Date.now() };
+        window._adminSaveClipboard = { data, meta };
+        try { localStorage.setItem('_kspt_admin_save_clipboard', JSON.stringify({ data, meta })); } catch (e) {}
+        _adminRenderSaveClipboardStatus();
+        showToast('📂 Save loaded from file — select a player and press "Paste to Selected"');
+      } catch (e) { console.warn('adminLoadSaveFile', e); showToast('❌ Cannot read this file'); }
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+
+function adminDownloadMySave() {
+  if (!_isAdminUser()) return;
+  try {
+    const data = _stripSaveAvatars(JSON.parse(JSON.stringify(d)));
+    data._savedAt = Date.now();
+    try { data._ekshop = JSON.parse(localStorage.getItem('ekshop_owned') || '{}'); } catch (e) { data._ekshop = {}; }
+    const meta = { uid: getMyUid(), name: 'my own save', copiedAt: Date.now() };
+    const blob = new Blob([JSON.stringify({ data, meta }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'kspt_save_' + meta.uid + '_' + meta.copiedAt + '.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000);
+  } catch (e) { console.warn('adminDownloadMySave', e); showToast('❌ Download failed'); }
 }
 
 function adminDownloadSaveClipboard() {
@@ -23709,6 +23823,69 @@ function _adminApplySkipCooldown(type) {
 }
 
 /* ---- Apply mod action (personal) ---- */
+/* ---- FULL RESET (client side) + 1 h undo ---- */
+const RESET_UNDO_MS = 3600000;
+const _RESET_LS_KEYS = ['ekshop_owned', 'ekshop_selected', 'ekshop_ek_cache', 'kspt_tickets', 'kspt_user_tokens', 'kspt_token_image_cache'];
+async function _clientFullReset() {
+  if (!d || !window._firebaseReady) return;
+  try {
+    const uid = getMyUid();
+    _sanitizeFriendAvatars();
+    const ls = {}; _RESET_LS_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) ls[k] = v; });
+    await _db.ref('resetBackup/' + uid).set({ ts: Date.now(), data: _stripSaveAvatars(JSON.parse(JSON.stringify(d))), ls });
+    window._noSave = true;
+    const fresh = JSON.parse(JSON.stringify(defaultData)); fresh._savedAt = Date.now();
+    _RESET_LS_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    localStorage.setItem('kspt', JSON.stringify(fresh));
+    await _db.ref('cloudSave/' + uid).set(fresh);
+    setTimeout(() => location.reload(), 600);
+  } catch (e) { window._noSave = false; console.error('full reset failed', e); showToast('❌ Reset failed'); }
+}
+async function _clientUndoReset() {
+  if (!window._firebaseReady) return;
+  try {
+    const uid = getMyUid();
+    const bk = (await _db.ref('resetBackup/' + uid).once('value')).val();
+    if (!bk || !bk.data) return;
+    if (Date.now() - (bk.ts || 0) > RESET_UNDO_MS) { await _db.ref('resetBackup/' + uid).remove(); showToast('⌛ Reset backup expired'); return; }
+    window._noSave = true;
+    const data = bk.data; data._savedAt = Date.now();
+    _RESET_LS_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    if (bk.ls) for (const k in bk.ls) { try { localStorage.setItem(k, bk.ls[k]); } catch (e) {} }
+    localStorage.setItem('kspt', JSON.stringify(data));
+    await _db.ref('cloudSave/' + uid).set(data);
+    await _db.ref('resetBackup/' + uid).remove();
+    setTimeout(() => location.reload(), 600);
+  } catch (e) { window._noSave = false; console.error('undo reset failed', e); }
+}
+setTimeout(() => { try {
+  if (!window._firebaseReady || typeof _db === 'undefined') return;
+  const uid = getMyUid(); if (!uid || uid === 'local') return;
+  _db.ref('resetBackup/' + uid + '/ts').once('value').then(sn => { const ts = sn.val(); if (ts && Date.now() - ts > RESET_UNDO_MS) _db.ref('resetBackup/' + uid).remove(); }).catch(() => {});
+} catch (e) {} }, 9000);
+
+async function adminFullResetPlayer() {
+  if (!_isAdminUser()) return;
+  const uid = _adminSelectedUid(); if (!uid) { showToast('Select a player first'); return; }
+  if (!confirm('FULL RESET for ' + uid + '?\nThe account becomes brand new. You can undo it within 1 hour.')) return;
+  await _db.ref(`admin/modActions/${uid}`).set({ action: 'fullReset', ts: Date.now() });
+  const st = document.getElementById('apResetStatus'); if (st) st.textContent = '🔄 Reset sent to ' + uid + ' (applies when the player is online). Undo is possible for 1 h after it happens.';
+  showToast('🔄 Full reset sent');
+}
+async function adminUndoResetPlayer() {
+  if (!_isAdminUser()) return;
+  const uid = _adminSelectedUid(); if (!uid) { showToast('Select a player first'); return; }
+  const st = document.getElementById('apResetStatus');
+  const ts = (await _db.ref('resetBackup/' + uid + '/ts').once('value')).val();
+  if (!ts) { showToast('No reset backup for this player'); if (st) st.textContent = 'No reset backup found.'; return; }
+  const left = ts + RESET_UNDO_MS - Date.now();
+  if (left <= 0) { showToast('⌛ Undo window (1 h) has expired'); if (st) st.textContent = 'Undo window expired.'; return; }
+  if (!confirm('Restore the save from before the reset? (' + Math.ceil(left / 60000) + ' min left)')) return;
+  await _db.ref(`admin/modActions/${uid}`).set({ action: 'undoReset', ts: Date.now() });
+  if (st) st.textContent = '↩ Undo sent to ' + uid + '.';
+  showToast('↩ Undo reset sent');
+}
+
 /* Wipes every pending opening (boxes, capsules, animations, modals) but keeps all currencies/progress, then reloads. */
 function _clearAllOpeningsLocal() {
   if (!d) return;
@@ -23733,6 +23910,14 @@ function _clearAllOpeningsLocal() {
 function _adminApplyModAction(v) {
   if (!v || !v.action) return;
   switch(v.action) {
+    case 'fullReset':
+      _adminShowOverlay('🔄 Admin reset your account — restarting…', '#e53935', 3000);
+      _clientFullReset();
+      break;
+    case 'undoReset':
+      _adminShowOverlay('↩ Admin restored your save — restarting…', '#ffb300', 3000);
+      _clientUndoReset();
+      break;
     case 'clearOpenings':
       _adminShowOverlay('🧹 Admin cleared all openings — restarting…', '#ffb300', 3000);
       _clearAllOpeningsLocal();
@@ -31813,18 +31998,21 @@ function profileChangeAvatar() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(ev) {
-      const dataUrl = ev.target.result;
-      if (isTg) localStorage.setItem('_kspt_tg_custom_avatar', dataUrl);
-      else localStorage.setItem('_kspt_nonTg_avatar', dataUrl);
-      save();
-      if (window._firebaseReady && window._firebaseDB) {
-        const uid = getMyUid();
-        if (uid && uid !== 'local') {
-          window._firebaseRef(window._firebaseDB, 'leaderboard/' + uid).update({ photoUrl: dataUrl });
+      // shrink to 256px JPEG so a big photo/screenshot never bloats the save, friends lists or the leaderboard
+      _shrinkDataUrl(ev.target.result, 256, function(dataUrl) {
+        if (!dataUrl) { showToast('❌ Could not read this image'); return; }
+        if (isTg) localStorage.setItem('_kspt_tg_custom_avatar', dataUrl);
+        else localStorage.setItem('_kspt_nonTg_avatar', dataUrl);
+        save();
+        if (window._firebaseReady && window._firebaseDB) {
+          const uid = getMyUid();
+          if (uid && uid !== 'local') {
+            window._firebaseRef(window._firebaseDB, 'leaderboard/' + uid).update({ photoUrl: dataUrl });
+          }
         }
-      }
-      showToast('✅ Avatar updated!');
-      renderProfileTab();
+        showToast('✅ Avatar updated!');
+        renderProfileTab();
+      });
     };
     reader.readAsDataURL(file);
     fileInput.value = '';
@@ -31988,7 +32176,7 @@ function _renderFriendItem(uid, friend) {
     : `<span style="color:#555;font-size:11px;">${formatLastSeen(friend.lastSeen)}</span>`;
   return `
     <div class="friend-item" onclick="openFriendProfile('${uid}')">
-      <img src="${friend.avatar || 'seri.png'}" onerror="this.src='seri.png'"
+      <img src="${_friendAvatarSrc(uid)}" data-avuid="${uid}" onerror="this.src='seri.png'"
            class="friend-avatar ${isOnline ? 'friend-online' : ''}">
       <div style="flex:1;min-width:0;">
         <div style="font-weight:bold;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;">
@@ -32023,7 +32211,7 @@ function addFriendById() {
       if (raw === myUid) { showToast(t('friends_self')); return; }
       if (d.friends && d.friends[raw]) { showToast(t('friends_already')); return; }
       if (!d.friends) d.friends = {};
-      d.friends[raw] = { name: data.name || raw, avatar: data.photoUrl || 'seri.png', lastSeen: data.lastSeen || 0 };
+      if (data.photoUrl) window._avCache[raw] = _safeAvatar(data.photoUrl); d.friends[raw] = { name: data.name || raw, lastSeen: data.lastSeen || 0 };
       save();
       if (input) input.value = '';
       document.getElementById('friendSearchResults').innerHTML = '';
@@ -32041,7 +32229,7 @@ function addFriendById() {
         const [uid, data] = match;
         if (d.friends && d.friends[uid]) { showToast(t('friends_already')); return; }
         if (!d.friends) d.friends = {};
-        d.friends[uid] = { name: data.name || uid, avatar: data.photoUrl || 'seri.png', lastSeen: data.lastSeen || 0 };
+        if (data.photoUrl) window._avCache[uid] = _safeAvatar(data.photoUrl); d.friends[uid] = { name: data.name || uid, lastSeen: data.lastSeen || 0 };
         save();
         if (input) input.value = '';
         document.getElementById('friendSearchResults').innerHTML = '';
@@ -32191,7 +32379,7 @@ function _checkFriendRequests() {
     const item = snap?.val();
     if (!item) return;
     if (!d.friends) d.friends = {};
-    d.friends[item.uid] = { name: item.name, avatar: item.avatar, lastSeen: item.lastSeen || Date.now() };
+    if (item.avatar) window._avCache[item.uid] = _safeAvatar(item.avatar); d.friends[item.uid] = { name: item.name, lastSeen: item.lastSeen || Date.now() };
     save();
     snap.ref.remove();
     showToast('✅ ' + item.name + ' ' + t('friends_added'));
@@ -32222,7 +32410,7 @@ function _checkFriendRequests() {
 
 function _acceptFriendRequest(fromUid, name, avatar, toastId) {
   if (!d.friends) d.friends = {};
-  d.friends[fromUid] = { name, avatar, lastSeen: Date.now(), verified: false };
+  if (avatar) window._avCache[fromUid] = _safeAvatar(avatar); d.friends[fromUid] = { name, lastSeen: Date.now(), verified: false };
   save();
   const myUid = getMyUid();
   const myName = _getMyName();
@@ -36360,6 +36548,10 @@ document.addEventListener('DOMContentLoaded', function () {
       <div class="ap-row" style="margin-top:6px;">
         <button class="ap-btn ap-btn-sm" style="flex:1;background:#263238;" onclick="adminDownloadSaveClipboard()">⬇️ Download Backup File</button>
       </div>
+      <div class="ap-row" style="margin-top:6px;gap:6px;">
+        <button class="ap-btn ap-btn-sm" style="flex:1;background:#00695c;" onclick="adminLoadSaveFile()">📂 Load save from file</button>
+        <button class="ap-btn ap-btn-sm" style="flex:1;background:#37474f;" onclick="adminDownloadMySave()">⬇️ Download MY save</button>
+      </div>
       <div id="apSaveClipboardStatus" style="margin-top:8px;font-size:11px;color:#9fa8da;line-height:1.4;">
         Clipboard is empty. Select a player above and press "Copy Save".
       </div>
@@ -36631,6 +36823,17 @@ document.addEventListener('DOMContentLoaded', function () {
         <button class="ap-btn ap-btn-red" style="width:100%;" onclick="adminClearOpeningsPlayer()">🧹 Clear all openings (restart, data kept)</button>
         <div style="font-size:11px;opacity:.6;margin-top:4px;">Removes every pending box / capsule / animation of the selected player and restarts their game. KSPT, EK, tokens, skins and other progress are kept.</div>
       </div>
+    </div>
+
+<!-- Full reset (personal) -->
+    <div class="ap-card" style="border-color:#c62828;">
+      <h3>🔄 Full Reset</h3>
+      <p style="color:#ef9a9a;font-size:11px;margin:0 0 8px;">Resets the selected player to a brand-new account (like their first launch). A backup is kept in Firebase and can be restored for 1 hour.</p>
+      <div class="ap-row" style="gap:6px;">
+        <button class="ap-btn ap-btn-red" style="flex:1;" onclick="adminFullResetPlayer()">🔄 Full reset</button>
+        <button class="ap-btn ap-btn-amber" style="flex:1;" onclick="adminUndoResetPlayer()">↩ Undo reset (≤1h)</button>
+      </div>
+      <div id="apResetStatus" style="margin-top:6px;font-size:11px;color:#9fa8da;"></div>
     </div>
 
 <!-- Set Rank (personal) -->

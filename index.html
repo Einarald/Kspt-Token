@@ -18014,7 +18014,7 @@ function clTradeRender(root) {
 function clPaintGold() {
   const el = document.getElementById('clGoldBox'); if (!el) return; const c = clD(), p = clGoldEff(_clMarket.gold);
   el.innerHTML = '<div class="cl-card" style="border-color:#ffb300"><div class="cl-row">' + clImg('ksptgold.png', '🥇', 56) + '<div style="flex:1"><div style="font-weight:bold;font-size:16px">EK Gold</div>' +
-    '<div class="cl-sub">' + cnT('Курс', 'Rate') + ': <b style="color:#ffb300;font-size:16px">' + p.toFixed(1) + ' EK</b> / 1 ' + cnT('золото', 'gold') + ' <span style="opacity:.6">(10–50)</span></div>' +
+    '<div class="cl-sub">' + cnT('Курс', 'Rate') + ': <b style="color:#ffb300;font-size:16px">' + p.toFixed(1) + ' EK</b> / 1 ' + cnT('золото', 'gold') + '</div>' +
     '<div class="cl-sub">' + cnT('У тебя', 'You have') + ': <b>' + c.gold.toFixed(3) + '</b> / ' + CL_GOLD_CAP + '</div></div></div>' +
     '<div class="cl-row" style="margin-top:10px;gap:6px">' + [[6, '6' + cnT('ч', 'h')], [24, '24' + cnT('ч', 'h')], [72, '3' + cnT('д', 'd')]].map(r => '<button class="cl-btn ' + (_clGoldRange === r[0] ? '' : 'alt') + '" style="flex:1;padding:6px" onclick="clSetRange(' + r[0] + ')">' + r[1] + '</button>').join('') + '</div>' +
     '<div style="position:relative;height:150px;margin-top:8px;background:#111;border-radius:10px"><canvas id="clGoldCanvas" style="display:block;width:100%;height:100%"></canvas></div>' +
@@ -21883,9 +21883,9 @@ const SYS_FEATURES = [
   ['market', '📈 Рынок', '📈 Market'], ['skins', '🎨 Скины / Fuse', '🎨 Skins / Fuse'], ['tech', '🔬 Технологии', '🔬 Tech'],
   ['mining', '⛏ Майнинг', '⛏ Mining'], ['profile', '👤 Профиль', '👤 Profile'], ['capsule', '💊 Капсулы', '💊 Capsules'],
   ['quests', '📜 Квесты и сейфы', '📜 Quests & Safes'], ['puzzle', '🧩 Пазлы', '🧩 Puzzles'], ['keys', '🗝 Ключи', '🗝 Keys'],
-  ['pass', '⭐ KSPT Pass', '⭐ KSPT Pass'], ['wheel', '🎡 Колесо фортуны', '🎡 Fortune Wheel'], ['leaderboard', '🏆 Лидерборд', '🏆 Leaderboard']
+  ['pass', '⭐ KSPT Pass', '⭐ KSPT Pass'], ['wheel', '🎡 Колесо фортуны', '🎡 Fortune Wheel'], ['leaderboard', '🏆 Лидерборд', '🏆 Leaderboard'], ['collection', '🪙 Коллекция', '🪙 Collection']
 ];
-const SYS_SCREEN_FEATURE = { pets: 'pets', countries: 'countries', games: 'games', gameContainer: 'games', market: 'market', skins: 'skins', tech: 'tech', offlineShop: 'mining', profile: 'profile' };
+const SYS_SCREEN_FEATURE = { pets: 'pets', countries: 'countries', games: 'games', gameContainer: 'games', market: 'market', skins: 'skins', tech: 'tech', offlineShop: 'mining', collect: 'collection', profile: 'profile' };
 let sysMaint = {};
 function sysLabel(f) { const r = SYS_FEATURES.find(x => x[0] === f); return r ? ((typeof currentLang !== 'undefined' && currentLang === 'ru') ? r[1] : r[2]) : f; }
 function sysDown(f) {
